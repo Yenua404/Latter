@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#202744">
+<title>학교 우편함 | School Post</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="envelope-flap-shape" d="M1 0 47 35q3 2.2 6 0L99 0" vector-effect="non-scaling-stroke"/>
+  </defs>
+</svg>
+<main id="app">
+  <section class="scene opening" id="opening" aria-labelledby="opening-title">
+    <header class="topline">
+      <span class="eyebrow">School Post</span>
+      <button class="mail-back" type="button" id="close-mail" aria-label="우체통 닫기" data-label="closeMail" aria-controls="language-menu" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+      </button>
+    </header>
+    <div class="blob hero-blob" aria-hidden="true"></div><div class="blob edge-blob" aria-hidden="true"></div>
+    <div class="orb" aria-hidden="true"></div><div class="orbit" aria-hidden="true"></div>
+    <div class="opening-copy">
+      <h1 id="opening-title" lang="en">School<br>Post.</h1>
+      <!-- 오프닝에 표시되는 공통 영어 부제 -->
+      <p lang="en">A letter for you, arriving from another country and feeling troubled</p>
+    </div>
+    <div class="mail-station">
+      <svg viewBox="0 0 650 580" aria-hidden="true">
+        <path d="M0 249H478c77 0 124 68 124 164v167H0Z" fill="var(--mail-side)"/>
+        <path d="M0 249H478c-66 0-111 52-122 123H0Z" fill="var(--mail-roof)"/>
+        <path d="M353 580V413c0-96 50-164 125-164 73 0 124 68 124 164v167Z" fill="var(--yellow)"/>
+        <path class="mail-mouth" d="M364 514V414c0-90 43-155 114-155 67 0 112 65 112 155v100Z"/>
+        <g class="mail-door">
+          <path d="M363 514V414c0-91 44-156 115-156 68 0 113 65 113 156v100Z"/>
+          <path class="mail-slot" d="M414 403h128a6 6 0 0 1 6 6v12H408v-12a6 6 0 0 1 6-6Z"/>
+        </g>
+        <path d="M118 466V45L57 58V13l86-13v466Z" fill="#ffd653"/>
+        <path d="M112 453h37v35h-37Z" fill="#ffd653"/>
+      </svg>
+      <button class="mail-trigger" id="mail-trigger" type="button" aria-controls="language-menu" aria-expanded="false" aria-label="우체통 열기" data-label="openMail"></button>
+    </div>
+    <section class="language-menu" id="language-menu" aria-labelledby="language-title" hidden>
+      <h2 id="language-title" data-copy="chooseLanguage">편지의 언어를 고르세요</h2>
+      <div class="envelopes">
+        <button class="envelope" type="button" data-lang="ko" lang="ko"><svg class="envelope-seam" viewBox="0 0 100 62" preserveAspectRatio="none" aria-hidden="true"><use href="#envelope-flap-shape" fill="none" stroke="currentColor"/></svg><b>한국어</b><small lang="en">Korean</small></button>
+        <button class="envelope" type="button" data-lang="ja" lang="ja"><svg class="envelope-seam" viewBox="0 0 100 62" preserveAspectRatio="none" aria-hidden="true"><use href="#envelope-flap-shape" fill="none" stroke="currentColor"/></svg><b>日本語</b><small lang="en">Japanese</small></button>
+        <button class="envelope" type="button" data-lang="en" lang="en"><svg class="envelope-seam" viewBox="0 0 100 62" preserveAspectRatio="none" aria-hidden="true"><use href="#envelope-flap-shape" fill="none" stroke="currentColor"/></svg><b>English</b></button>
+      </div>
+    </section>
+    <div class="delivery" tabindex="-1" id="delivery" hidden>
+      <span class="visually-hidden" data-copy="openingLetter">편지를 여는 중</span>
+      <div class="delivery-envelope" aria-hidden="true">
+        <div class="env-back"></div><div class="slips"><i></i><i></i><i></i></div>
+        <div class="env-front">
+          <svg viewBox="0 0 100 62" preserveAspectRatio="none"><path d="M.5 2 47 10.5q3 1 6 0L99.5 2v57a2.5 2.5 0 0 1-2.5 2.5H3A2.5 2.5 0 0 1 .5 59Z" fill="#fff" stroke="currentColor" vector-effect="non-scaling-stroke"/></svg>
+          <b id="delivery-language"></b>
+        </div>
+        <svg class="env-flap" viewBox="0 0 100 62" preserveAspectRatio="none"><use href="#envelope-flap-shape" fill="#fff" stroke="currentColor"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene archive" id="archive" aria-labelledby="archive-title" hidden>
+    <header class="archive-header"><div class="masthead"><span class="brand-link" lang="en">School Post</span></div></header>
+    <div class="archive-copy">
+      <h2 id="archive-title" tabindex="-1" data-copy="archiveTitle">편지가 도착했습니다.</h2>
+      <p><span class="archive-mouse" data-copy="archiveIntro">편지지를 골라 펼쳐 보세요.</span><span class="archive-touch" data-copy="archiveTouch">한 번 눌러 제목을 보고 다시 눌러 편지를 여세요.</span></p>
+    </div>
+    <nav class="file-stack" data-label="chapters" aria-label="편지 목록">
+      <button class="file past" type="button" data-chapter="past" aria-label="Past">
+        <span class="folded-paper" aria-hidden="true"></span><span class="file-label" lang="en" aria-hidden="true">Past</span>
+      </button>
+      <button class="file present" type="button" data-chapter="present" aria-label="Present · 인터뷰">
+        <span class="folded-paper" aria-hidden="true"></span><span class="file-label" lang="en" aria-hidden="true">Present</span>
+      </button>
+      <button class="file future" type="button" data-chapter="future" aria-label="Future · 앞으로의 이야기">
+        <span class="folded-paper" aria-hidden="true"></span><span class="file-label" lang="en" aria-hidden="true">Future</span>
+      </button>
+    </nav>
+  </section>
+
+  <section class="scene reader" id="reader" aria-labelledby="reader-title" hidden>
+    <header class="reader-header">
+      <div class="masthead header-content">
+        <button class="brand-link" type="button" id="back" data-label="back" aria-label="편지 목록" lang="en">School Post</button>
+      </div>
+      <span class="header-rule" aria-hidden="true"></span>
+      <nav class="chapter-tabs" data-label="chapters" aria-label="편지 목록">
+        <button class="chapter-tab" type="button" data-chapter="past"><span lang="en">Past</span></button>
+        <button class="chapter-tab" type="button" data-chapter="present"><span lang="en">Present</span></button>
+        <button class="chapter-tab" type="button" data-chapter="future"><span lang="en">Future</span></button>
+      </nav>
+    </header>
+    <div class="letter-spread">
+      <article class="sheet">
+        <div class="letter-panel letter-intro">
+          <svg class="postmark" viewBox="0 0 205 117" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true">
+            <circle cx="59" cy="59" r="55"/><circle cx="59" cy="59" r="43"/>
+            <path d="M79 48c17 0 18-10 36-10s23 12 43 12 27-12 44-12M79 61c17 0 18-10 36-10s23 12 43 12 27-12 44-12M79 74c17 0 18-10 36-10s23 12 43 12 27-12 44-12"/>
+          </svg>
+          <h2 id="reader-title" tabindex="-1"></h2>
+        </div>
+        <div class="letter-panel letter-story flight-middle">
+          <div class="body-copy" id="chapter-body"></div>
+        </div>
+        <div class="letter-panel letter-gallery flight-bottom">
+          <p class="paper-help" id="photo-help" data-copy="help">사진을 끌거나, 사진을 누른 뒤 놓을 곳을 누르세요. 방향키로도 옮길 수 있습니다.</p>
+        </div>
+      </article>
+    </div>
+    <div class="photo-layer" id="photo-layer" role="group" data-label="photos" aria-label="편지 사진"></div>
+    <div class="status" id="status" role="status"></div>
+  </section>
+
+  <div class="journey-dock" id="journey-dock" hidden>
+    <button class="journey-toggle" id="journey-toggle" type="button" data-label="journey" aria-label="지나온 화면" aria-expanded="false" aria-controls="journey">
+      <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <path d="M11 6h8m-8 6h8m-8 6h8"/><path d="M7 6h.01M7 12h.01M7 18h.01" stroke-width="2.7"/>
+      </svg>
+      <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <path d="m7 7 10 10M17 7 7 17"/>
+      </svg>
+    </button>
+    <nav class="journey" id="journey" data-label="journey" aria-label="지나온 화면" hidden>
+      <ol>
+        <li><button type="button" data-step="start" data-copy="journeyStart">시작</button></li>
+        <li><button type="button" data-step="language" data-copy="languageMenu">언어</button></li>
+        <li><button type="button" data-step="archive" data-copy="journeyArchive" aria-current="step">메뉴</button></li>
+        <li hidden><button type="button" data-step="past" lang="en">Past</button></li>
+        <li hidden><button type="button" data-step="present" lang="en">Present</button></li>
+        <li hidden><button type="button" data-step="future" lang="en">Future</button></li>
+      </ol>
+    </nav>
+  </div>
+</main>
+
+<!-- Past 편지에 사용하는 손글씨 제목. 숨김 텍스트는 제목 검색과 화면 읽기를 지원합니다. -->
+<template id="past-lettering">
+  <span class="visually-hidden">Past</span>
+  <svg class="past-lettering" viewBox="7 4 285 133" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <g stroke-width="1.55">
+      <path d="M15 111c17 10 35 4 51-14C84 77 95 47 106 22M42 52C29 37 52 18 79 14c30-5 57 2 63 17 7 19-15 36-45 39-7 1-14 1-19-1"/>
+      <path d="M147 76c-7-10-22-4-32 7-8 9-11 22-4 25 10 4 24-10 36-25m6-11c-6 12-15 28-13 34 2 8 16 0 26-9l19-20m9-8c-6-3-16 4-17 11-2 10 13 12 12 20-1 8-13 13-22 10-4-2-3-6 2-8 6-3 11-2 15-1"/>
+      <path d="M188 101c19-1 36-18 50-37 5-7 10-16 12-21-11 14-28 40-32 55-4 16 11 14 23 7 9-5 19-14 26-20m-52-11c16-4 36-5 54-7"/>
+      <path d="M239 106c13-7 24-15 39-18 5-1 10-1 13 0" stroke-width=".9"/>
+    </g>
+    <path d="M64 98C81 78 92 56 101 33m39 1c4 11-5 23-21 29m-7 24c-6 8-7 15-5 19m40-23c-5 9-10 20-7 24m39-31c-6 11 9 15 10 23m38-19c-6 9-10 17-10 25" stroke-width="2.6"/>
+  </svg>
+</template>
+
+<!-- 수정 2. 이곳의 사진 템플릿에서 이미지 경로와 설명을 바꿀 수 있습니다.
+     사진을 assets 폴더에 넣고 img의 src와 alt를 수정하세요. -->
+<template id="image-campus">
+  <img src="assets/campus.jpg" alt="" decoding="async">
+</template>
+<template id="image-landscape">
+  <svg viewBox="0 0 240 182" aria-hidden="true"><rect width="240" height="182" fill="#e4e7fc"/><circle cx="172" cy="53" r="24" fill="#ffe077"/><path d="m0 148 59-68 49 40 42-51 90 78v35H0Z" fill="#96a7d8"/><path d="M0 154c52-24 115-25 158-9 33 12 62 10 82 4v33H0Z" fill="#7cbcae"/></svg>
+</template>
+<template id="image-interview">
+  <svg viewBox="0 0 240 182" aria-hidden="true"><rect width="240" height="182" fill="#dce5f9"/><circle cx="83" cy="89" r="49" fill="#8aa9cc"/><circle cx="154" cy="84" r="49" fill="#f1ce69"/><path d="M69 86h30m-30 9h19m53-16h26m-26 9h18" stroke="#303652" stroke-width="4" stroke-linecap="round"/><path d="m115 120-18 25 31-14m43-15 12 22-24-12" fill="#f1ce69"/></svg>
+</template>
+
+<script src="script.js"></script>
+</body>
+</html>
