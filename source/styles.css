@@ -258,11 +258,9 @@ body[data-layout="grid"] .home-quill { display: none; }
   align-items: center;
   padding-block: max(0px, (var(--gallery-block) - var(--slot-height)) / 2);
   overflow: hidden auto;
-  overscroll-behavior-block: contain;
   scroll-snap-type: y proximity;
 }
-.gallery[data-layout="vertical"].is-gliding { scroll-snap-type: none; }
-.gallery[data-layout="vertical"].is-wheel-driven { scroll-snap-type: none; }
+.gallery[data-layout="vertical"]:is(.is-gliding, .is-wheel-driven) { scroll-snap-type: none; }
 .gallery[data-layout="grid"] {
   position: relative;
   z-index: 1;
@@ -288,6 +286,7 @@ body[data-layout="grid"] .home-quill { display: none; }
 .story-card:nth-child(3n + 1) { width: calc(var(--strip-width) * .72); }
 .story-card:nth-child(3n + 2) { width: var(--strip-width); }
 .gallery[data-layout="grid"] .story-card { width: 100%; }
+.gallery[data-layout="grid"] .story-card:focus-visible { outline-offset: -3px; }
 
 @media (hover: hover) {
   .gallery[data-layout="grid"] .story-card {
@@ -435,12 +434,66 @@ body[data-layout="grid"] .home-quill { display: none; }
 .detail-photos .detail-cover { min-height: clamp(285px, 70svh, 760px); }
 .detail-photos .media:nth-child(3n + 2) { width: 82%; justify-self: end; }
 .detail-photos .media:nth-child(3n + 3) { width: 93%; }
+.recordings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(14px, 4vw, 60px);
+  min-block-size: clamp(320px, 62svh, 650px);
+  padding: clamp(48px, 12svh, 145px) clamp(8px, 2vw, 30px) 15px;
+}
+.recording:nth-child(2) { margin-block-start: clamp(45px, 14svh, 130px); }
+.cassette-button {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  inline-size: 100%;
+  padding: 0 0 10px;
+  border: 0;
+  background: none;
+  text-align: center;
+}
+.cassette-art {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  rotate: -12deg;
+  transition: rotate 230ms ease;
+}
+.recording:nth-child(2) .cassette-art { rotate: 13deg; }
+.cassette-button:is(:hover, :focus-visible) .cassette-art { rotate: 0deg; }
+.cassette-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.recording-panel:not([hidden]) {
+  margin-block-start: 14px;
+  animation: recording-in 420ms ease-out both;
+}
+@keyframes recording-in { from { opacity: 0; translate: 0 10px; } }
+.recording-video, .recording-notice {
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+}
+.recording-video { display: block; object-fit: contain; background: var(--ink); }
+.recording-notice {
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  background: #24262108;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
 .interview { margin-top: clamp(45px, 7vw, 95px); padding-top: 16px; border-top: 1px solid var(--line); }
 .interview h2 { margin-bottom: 22px; font-size: 14px; }
 .interview dl { margin: 0; }
 .interview dt { font-size: clamp(17px, 1.8vw, 24px); font-weight: 800; word-break: keep-all; }
 .interview dd { margin: 9px 0 24px; font-size: 15px; line-height: 1.7; white-space: pre-line; }
-.interview dd.pending { color: var(--muted); font-size: 13px; }
+.interview dd.pending, .participant-list dd { color: var(--muted); font-size: 13px; }
 .next-story {
   display: flex;
   justify-content: space-between;
@@ -521,6 +574,13 @@ body[data-view="home"] .site-footer { display: none; }
   .story-sidebar .back-link { grid-row: 1; }
   .story-heading { padding-block: 12px 0; }
   .detail-photos .detail-cover { min-height: clamp(235px, 62vw, 460px); }
+}
+
+@media (max-width: 540px) {
+  .recordings { grid-template-columns: 1fr; gap: 26px; min-block-size: 0; padding-block-start: 26px; }
+  .recording:nth-child(2) { margin-block-start: 0; }
+  .cassette-button { inline-size: min(72%, 230px); }
+  .recording:nth-child(2) .cassette-button { margin-inline-start: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

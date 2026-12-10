@@ -19,3 +19,10 @@ source/index.html을 바로 열어도 됩니다. 설치나 빌드 과정은 없�
 공통 제목은 source/script.js의 stories에서 수정합니다.
 source/translations.js의 ko, ja, en에 화면 문구가 있고, 각 언어의 stories에 주제, 소개, 질문과 답변이 있습니다.
 해당 언어의 answer에 실제 인터뷰 답변을 넣으면 상세 화면에 표시됩니다.
+
+Thanks for 영상 추가
+1. 영상 파일을 source/assets/에 넣습니다.
+2. source/script.js의 Thanks for 아래 recordings에서 첫 번째와 두 번째 항목의 video에 각각 경로를 적습니다.
+   예: video: 'assets/participant-1.mp4'
+3. 같은 항목의 name과 department에 참가자 이름과 소속 학과를 적습니다.
+   언어마다 표기를 달리하려면 사진 alt와 같은 ko, ja, en 형식을 사용합니다.

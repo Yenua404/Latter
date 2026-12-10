@@ -1,5 +1,6 @@
 // 사진을 source/assets/에 넣고 src에 'assets/파일이름.jpg'를 입력하세요.
 // cover는 홈과 상세 상단, photos는 상세 화면 하단에 표시됩니다.
+// Thanks for의 각 영상은 recordings의 video에 경로를 넣습니다.
 const stories = [
   {
     id: 'first-semester',
@@ -27,7 +28,10 @@ const stories = [
     title: 'Thanks for',
     tone: '#ded8d1',
     cover: { src: '', alt: '' },
-    photos: [{ src: '', alt: '' }, { src: '', alt: '' }]
+    recordings: [
+      { artwork: 'assets/cassette-ink-1.webp', video: '', name: '', department: '' },
+      { artwork: 'assets/cassette-ink-2.webp', video: '', name: '', department: '' }
+    ]
   }
 ];
 
@@ -87,6 +91,10 @@ function decoration(className, content) {
   return node;
 }
 
+function canAnimate() {
+  return !reducedMotion.matches && typeof home.animate === 'function';
+}
+
 function revealText(node, delay) {
   if (enteringText.has(node)) return;
   const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
@@ -135,7 +143,7 @@ function revealText(node, delay) {
 }
 
 function reveal(root, start = 0) {
-  if (reducedMotion.matches) return;
+  if (!canAnimate()) return;
   root.querySelectorAll('[data-reveal]').forEach((node, i) => {
     if (!node.getClientRects().length) return;
     const delay = start + Math.min(i * 22, 220);
@@ -156,8 +164,8 @@ function number(value) {
   return String(value).padStart(2, '0');
 }
 
-function imageAlt(photo) {
-  return typeof photo.alt === 'string' ? photo.alt : photo.alt?.[language] ?? photo.alt?.ko ?? '';
+function localizedText(text) {
+  return typeof text === 'string' ? text : text?.[language] ?? text?.ko ?? '';
 }
 
 function media(photo, tone, className, eager = false) {
@@ -170,22 +178,22 @@ function media(photo, tone, className, eager = false) {
     label.dataset.reveal = 'text';
     label.dataset.i18n = missing ? 'imageError' : 'imagePending';
     label.textContent = copy[label.dataset.i18n];
-    panel.classList.add('is-empty');
     panel.replaceChildren(label);
   }
 
-  if (!photo.src.trim()) {
+  const src = photo.src?.trim();
+  if (!src) {
     showPlaceholder();
     return panel;
   }
 
   const image = element('img');
-  image.alt = imageAlt(photo);
+  image.alt = localizedText(photo.alt);
   image.loading = eager ? 'eager' : 'lazy';
   image.decoding = 'async';
   image.addEventListener('error', () => showPlaceholder(true), { once: true });
   panel.append(image);
-  image.src = photo.src;
+  image.src = src;
   return panel;
 }
 
@@ -212,7 +220,12 @@ stories.forEach((story, index) => {
   const cardTitle = element('span', 'card-title', story.title);
   cardTitle.lang = 'en';
   label.append(cardTitle, decoration('card-number', number(index + 1)));
-  card.append(media(story.cover, story.tone, '', index === 0), label);
+  card.append(media(story.cover, story.tone, '', index === activeIndex), label);
+  function selectGridCard() {
+    if (gallery.dataset.layout === 'grid' && index !== activeIndex) setActive(index);
+  }
+  card.addEventListener('focus', selectGridCard);
+  card.addEventListener('click', selectGridCard);
   cards.push(card);
   gallery.append(card);
 });
@@ -234,7 +247,7 @@ function setActive(index) {
 }
 
 function stopGlide() {
-  cancelAnimationFrame(glideFrame);
+  if (glideFrame) cancelAnimationFrame(glideFrame);
   glideFrame = 0;
   lastGlideTime = 0;
   requestedCard = null;
@@ -248,6 +261,7 @@ function updateGlide(time) {
   if (Math.abs(remaining) < .8 || reducedMotion.matches) {
     gallery.scrollTop = glideTarget;
     stopGlide();
+    syncActive();
     return;
   }
   glidePosition += remaining * (1 - Math.exp(-elapsed / 145));
@@ -309,17 +323,23 @@ gallery.addEventListener('scroll', () => {
 }, { passive: true });
 
 gallery.addEventListener('keydown', event => {
-  if (event.target !== gallery || event.altKey || event.ctrlKey || event.metaKey) return;
+  const onGridCard = gallery.dataset.layout === 'grid' && cards.includes(event.target);
+  if ((event.target !== gallery && !onGridCard) || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+  const nextIndex = activeIndex + (event.key === 'ArrowUp' ? -1 : 1);
+  if (!cards[nextIndex]) return;
   event.preventDefault();
-  goToCard(activeIndex + (event.key === 'ArrowUp' ? -1 : 1));
+  goToCard(nextIndex);
 });
 
 gallery.addEventListener('wheel', event => {
   if (gallery.dataset.layout !== 'vertical' || reducedMotion.matches || !event.cancelable
     || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+  const scroll = gallery.scrollTop;
+  const atEdge = event.deltaY < 0 ? scroll <= 0 : scroll >= gallery.scrollHeight - gallery.clientHeight - 1;
+  if (!glideFrame && atEdge) return;
   const multiplier = event.deltaMode === 1 ? 26 : event.deltaMode === 2 ? gallery.clientHeight : 1;
-  const from = glideFrame && requestedCard === null ? glideTarget : gallery.scrollTop;
+  const from = glideFrame && requestedCard === null ? glideTarget : scroll;
   event.preventDefault();
   gallery.classList.add('is-wheel-driven');
   glideTo(from + event.deltaY * multiplier * .83);
@@ -351,10 +371,10 @@ async function transition(pageChange = false) {
   transitioning = true;
 
   const elements = pageChange ? [visibleView, siteHeader, siteFooter] : [visibleView];
-  const outgoing = reducedMotion.matches ? [] : elements.filter(node => node.getClientRects().length).map(node =>
+  const outgoing = canAnimate() ? elements.filter(node => node.getClientRects().length).map(node =>
     node.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(20px)' }],
       { duration: 270, easing: 'cubic-bezier(.4,0,.65,1)', fill: 'forwards' })
-  );
+  ) : [];
   if (outgoing.length) await Promise.allSettled(outgoing.map(animation => animation.finished));
   outgoing.forEach(animation => animation.cancel());
 
@@ -391,7 +411,97 @@ document.querySelector('.skip-link').addEventListener('click', event => {
   main.focus();
 });
 
-function renderStory(index) {
+function renderPhotos(story) {
+  const photos = element('div', 'detail-photos');
+  photos.append(media(story.cover, story.tone, 'detail-cover', true));
+  story.photos.forEach(photo => photos.append(media(photo, story.tone)));
+  return photos;
+}
+
+function renderInterview(questions) {
+  const interview = element('section', 'interview');
+  const transcript = element('dl');
+  questions.forEach(({ question, answer }) => {
+    transcript.append(element('dt', '', question), element('dd', answer ? '' : 'pending', answer || copy.answerPending));
+  });
+  interview.append(element('h2', '', copy.interview), transcript);
+  return interview;
+}
+
+function renderParticipants(recordings) {
+  const section = element('section', 'interview participant-list');
+  const heading = element('h2', '', 'Participant');
+  heading.lang = 'en';
+  const participants = element('dl');
+  for (const recording of recordings) {
+    const name = localizedText(recording.name) || copy.participantName;
+    const department = localizedText(recording.department) || copy.participantDepartment;
+    participants.append(element('dt', '', name + ', ' + department),
+      element('dd', '', copy.participantThanks));
+  }
+  section.append(heading, participants);
+  return section;
+}
+
+function recordingNotice(key) {
+  const notice = element('p', 'recording-notice', copy[key]);
+  notice.dataset.i18n = key;
+  return notice;
+}
+
+function renderRecordings(recordings) {
+  const list = element('div', 'recordings');
+  recordings.forEach((recording, index) => {
+    const slot = element('div', 'recording');
+    const videoSrc = recording.video?.trim();
+    const button = element('button', 'cassette-button');
+    button.type = 'button';
+    button.setAttribute('aria-expanded', 'false');
+    button.dataset.reveal = '';
+    const image = element('img', 'cassette-art');
+    image.src = recording.artwork;
+    image.alt = '';
+    image.decoding = 'async';
+    const label = element('span', '', copy.recording);
+    label.dataset.i18n = 'recording';
+    const caption = element('span', 'cassette-label');
+    caption.id = 'recording-label-' + (index + 1);
+    caption.append(label, ' ' + number(index + 1));
+    button.append(image, caption);
+
+    const panel = element('div', 'recording-panel');
+    panel.id = 'recording-' + (index + 1);
+    panel.hidden = true;
+    button.setAttribute('aria-controls', panel.id);
+    let player;
+    button.addEventListener('click', () => {
+      const expanded = panel.hidden;
+      if (expanded && videoSrc && !player) {
+        player = element('video', 'recording-video');
+        player.controls = true;
+        player.playsInline = true;
+        player.preload = 'metadata';
+        player.setAttribute('aria-labelledby', caption.id);
+        player.addEventListener('error', () => {
+          player = null;
+          panel.replaceChildren(recordingNotice('recordingError'));
+        }, { once: true });
+        panel.replaceChildren(player);
+        player.src = videoSrc;
+      } else if (expanded && !panel.firstChild) {
+        panel.append(recordingNotice('recordingPending'));
+      }
+      if (!expanded) player?.pause();
+      panel.hidden = !expanded;
+      button.setAttribute('aria-expanded', String(expanded));
+    });
+    slot.append(button, panel);
+    list.append(slot);
+  });
+  return list;
+}
+
+function renderStory(index, existingRecordings = null) {
   const story = stories[index];
   const text = copy.stories[story.id];
   const back = element('a', 'back-link', copy.back);
@@ -407,16 +517,8 @@ function renderStory(index) {
     heading, element('p', 'story-intro', text.intro));
   sidebar.append(header, back);
 
-  const interview = element('section', 'interview');
-  const transcript = element('dl');
-  text.questions.forEach(({ question, answer }) => {
-    transcript.append(element('dt', '', question), element('dd', answer ? '' : 'pending', answer || copy.answerPending));
-  });
-  interview.append(element('h2', '', copy.interview), transcript);
-
-  const photos = element('div', 'detail-photos');
-  photos.append(media(story.cover, story.tone, 'detail-cover', true));
-  story.photos.forEach(photo => photos.append(media(photo, story.tone)));
+  const visuals = story.recordings ? existingRecordings || renderRecordings(story.recordings) : renderPhotos(story);
+  const section = story.recordings ? renderParticipants(story.recordings) : renderInterview(text.questions);
 
   const nextStory = stories[index + 1];
   const next = element('a', 'next-story');
@@ -429,7 +531,7 @@ function renderStory(index) {
   }
   next.append(nextLabel, decoration('', '↗'));
   const content = element('div', 'story-content');
-  content.append(photos, interview, next);
+  content.append(visuals, section, next);
   storyView.replaceChildren(sidebar, content);
   storyView.querySelectorAll('h1, h2, p, dt, dd, a').forEach(node => { node.dataset.reveal = 'text'; });
   return heading;
@@ -464,13 +566,13 @@ function applyLanguage() {
     const story = stories[index];
     card.setAttribute('aria-label', copy.readStory(story.title));
     const image = card.querySelector('img');
-    if (image) image.alt = imageAlt(story.cover);
+    if (image) image.alt = localizedText(story.cover.alt);
   });
   updateGalleryTip();
   setActive(activeIndex);
   if (visibleView === storyView) {
     const scroll = window.scrollY;
-    renderStory(openedStory);
+    renderStory(openedStory, storyView.querySelector('.recordings'));
     window.scrollTo(0, scroll);
   }
   updatePageTitle();
@@ -519,6 +621,10 @@ function route(initial = false) {
   const index = stories.findIndex(story => storyHref(story) === hash);
   const destination = index !== -1 ? storyView : hash === '#about' ? about : home;
   const lastView = visibleView;
+
+  if (lastView === storyView) {
+    storyView.querySelectorAll('video').forEach(video => video.pause());
+  }
 
   if (lastView === home && destination !== home) {
     stopGlide();
