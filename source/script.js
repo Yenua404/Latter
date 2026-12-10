@@ -1,673 +1,570 @@
-'use strict';
-// 수정 3. 화면별 안내와 메뉴 문구를 세 언어로 수정하세요.
-const copy = {
-  ko: {
-    title:'학교 우편함 | School Post',
-    openMail:'우체통 열기', closeMail:'우체통 닫기', chooseLanguage:'편지의 언어를 고르세요', openingLetter:'편지를 여는 중',
-    languageMenu:'언어', archiveTitle:'편지가 도착했습니다.', archiveIntro:'편지지를 골라 펼쳐 보세요.',
-    journey:'지나온 화면', journeyStart:'시작', journeyArchive:'메뉴',
-    archiveTouch:'한 번 눌러 제목을 보고 다시 눌러 편지를 여세요.',
-    chapters:'편지 목록', back:'편지 목록으로', photos:'편지 사진',
-    help:'사진을 끌거나, 사진을 누른 뒤 놓을 곳을 누르세요. 방향키로도 옮길 수 있습니다.',
-    picked:'사진을 놓을 곳을 고르세요.', placed:'사진을 옮겼습니다.', canceled:'사진 선택을 해제했습니다.'
+// 사진을 source/assets/에 넣고 src에 'assets/파일이름.jpg'를 입력하세요.
+// cover는 홈과 상세 상단, photos는 상세 화면 하단에 표시됩니다.
+const stories = [
+  {
+    id: 'first-semester',
+    title: 'Past',
+    tone: '#d7d1c6',
+    cover: { src: '', alt: '' },
+    photos: [{ src: '', alt: '' }, { src: '', alt: '' }]
   },
-  ja: {
-    title:'学校のポスト | School Post',
-    openMail:'ポストを開く', closeMail:'ポストを閉じる', chooseLanguage:'手紙の言語を選んでください', openingLetter:'手紙を開いています',
-    languageMenu:'言語', archiveTitle:'手紙が届きました。', archiveIntro:'手紙を選んで開いてください。',
-    journey:'ここまでの経路', journeyStart:'最初', journeyArchive:'メニュー',
-    archiveTouch:'一度タップすると題名が表示され、もう一度タップすると開きます。',
-    chapters:'手紙の一覧', back:'手紙の一覧へ戻る', photos:'手紙の写真',
-    help:'写真をドラッグするか、写真を押してから置きたい場所を押してください。矢印キーでも動かせます。',
-    picked:'写真を置く場所を選んでください。', placed:'写真を移動しました。', canceled:'写真の選択を解除しました。'
+  {
+    id: 'in-class',
+    title: 'Present',
+    tone: '#d9d9d1',
+    cover: { src: '', alt: '' },
+    photos: [{ src: '', alt: '' }, { src: '', alt: '' }]
   },
-  en: {
-    title:'School Post | A letter for you',
-    openMail:'Open the mailbox', closeMail:'Close the mailbox', chooseLanguage:'Choose a language for your letters', openingLetter:'Opening your letter',
-    languageMenu:'Language', archiveTitle:'A letter has arrived.', archiveIntro:'Choose a letter to open it.',
-    journey:'Visited screens', journeyStart:'Start', journeyArchive:'Menu',
-    archiveTouch:'Tap to see the title, then tap again to open the letter.',
-    chapters:'Letters', back:'Return to all letters', photos:'Photos in the letter',
-    help:'Drag a photo, or select it and tap where it should go. You can also move it with the arrow keys.',
-    picked:'Choose where to place the photo.', placed:'Photo moved.', canceled:'Photo selection cleared.'
+  {
+    id: 'daily-life',
+    title: 'Future',
+    tone: '#d0cfc7',
+    cover: { src: '', alt: '' },
+    photos: [{ src: '', alt: '' }, { src: '', alt: '' }]
+  },
+  {
+    id: 'looking-ahead',
+    title: 'Thanks for',
+    tone: '#ded8d1',
+    cover: { src: '', alt: '' },
+    photos: [{ src: '', alt: '' }, { src: '', alt: '' }]
   }
-};
+];
 
-// 수정 4. 각 편지의 제목, 본문, 질문·답변, 사진 설명을 채우세요.
-const chapters = {
-  past: {
-    tab:'Past',
-    text:{
-      ko:{
-        questions:[
-          ['질문 1. 부산외국어대학교를 어떻게 알게 되었나요?', '답변  러시아 대학교의 협력학교 중 하나였습니다.'],
-          ['질문 2. 부산외국어대학교를 선택한 이유는 무엇인가요?', '답변  한국어 공부를 더 하고 싶고, 부산에서 살아보고 싶었기 때문입니다.'],
-          ['질문 3. 우리 학교에 처음 왔을 때 어떤 느낌이었죠?', '답변  너무 이쁘다고 생각했습니다. 대학교가 엄청 넓지 않아서 좋았고, 이뻤습니다. 어학당 선생님, 교수님, 기숙사 전체적으로 좋았습니다.']
-        ],
-        photos:['[학교 전경 예시]', '[학교 활동 사진]']
-      },
-      ja:{
-        questions:[
-          ['質問1. 釜山外国語大学をどのように知りましたか？', '回答　ロシアの大学の提携校の一つでした。'],
-          ['質問2. 釜山外国語大学を選んだ理由は何ですか？', '回答　韓国語をもっと勉強したかったのと、釜山に住んでみたかったからです。'],
-          ['質問3. 初めてこの大学に来たとき、どんな印象を持ちましたか？', '回答　とてもきれいだと思いました。キャンパスが広すぎないのもよかったですし、きれいでした。語学堂の先生方も、大学の先生方も、寮も、全体的によかったです。']
-        ],
-        photos:['[学校の外観の例]', '[学校活動の写真]']
-      },
-      en:{
-        questions:[
-          ['Question 1. How did you hear about Busan University of Foreign Studies?', 'Answer  It was one of the partner institutions of a Russian university.'],
-          ['Question 2. Why did you choose Busan University of Foreign Studies?', 'Answer  I wanted to study Korean more and try living in Busan.'],
-          ['Question 3. What was your first impression when you arrived at the university?', 'Answer  I thought it was really beautiful. I liked that the campus wasn’t too big, and it was lovely. Overall, I had a good impression of the language institute teachers, the professors, and the dormitory.']
-        ],
-        photos:['[Sample campus photo]', '[School activity photo]']
+const home = document.querySelector('#home');
+const storyView = document.querySelector('#story');
+const about = document.querySelector('#about');
+const main = document.querySelector('#main');
+const gallery = document.querySelector('#gallery');
+const storyIndex = document.querySelector('#story-index');
+const activeTitle = document.querySelector('#active-title');
+const activeTopic = document.querySelector('#active-topic');
+const storyCount = document.querySelector('#story-count');
+const galleryTip = document.querySelector('#gallery-tip');
+const siteHeader = document.querySelector('.site-header');
+const siteFooter = document.querySelector('.site-footer');
+const previousButton = document.querySelector('#previous-story');
+const nextButton = document.querySelector('#next-story');
+const layoutButtons = Array.from(document.querySelectorAll('.view-options button'));
+const homeLink = document.querySelector('#nav-home');
+const aboutLink = document.querySelector('#nav-about');
+const languagePicker = document.querySelector('.language-picker');
+const languageToggle = document.querySelector('#language-toggle');
+const languageOptions = document.querySelector('#language-options');
+const languageButtons = Array.from(languageOptions.querySelectorAll('[data-language]'));
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('ko') : null;
+const enteringText = new WeakSet();
+const languagePreference = 'ps-u.language';
+
+let language = readLanguage();
+let copy = translations[language];
+
+let activeIndex = 1;
+let visibleView = home;
+let openedStory = null;
+let homePosition = { gallery: 0, page: 0 };
+let scrollFrame = 0;
+let glideFrame = 0;
+let glideTarget = 0;
+let glidePosition = 0;
+let lastGlideTime = 0;
+let requestedCard = null;
+let renderedHash;
+let pendingLayout = null;
+let transitioning = false;
+
+function element(tag, className, content) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (content !== undefined) node.textContent = content;
+  return node;
+}
+
+function decoration(className, content) {
+  const node = element('span', className, content);
+  node.setAttribute('aria-hidden', 'true');
+  return node;
+}
+
+function revealText(node, delay) {
+  if (enteringText.has(node)) return;
+  const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  const sources = [];
+  let text;
+  while ((text = walker.nextNode())) {
+    if (text.data.trim()) sources.push(text);
+  }
+  if (!sources.length) return;
+
+  const letters = [];
+  const replacements = sources.map(source => {
+    const accessible = element('span', 'sr-only', source.data);
+    const visual = decoration('');
+    for (const token of source.data.split(/(\s+)/)) {
+      if (!token.trim()) {
+        visual.append(token);
+        continue;
       }
-    },
-    photos:[
-      {id:'campus', image:'campus', x:.27, y:.13, mobileX:.16, mobileY:.22, tilt:-5},
-      {id:'activities', image:'landscape', x:.65, y:.38, mobileX:.77, mobileY:.36, tilt:3}
-    ]
-  },
-  present: {
-    tab:'Present',
-    text:{
-      ko:{title:'인터뷰', paragraphs:['[인터뷰 참여자 및 소개]'], questions:[['[질문 1]','[답변 1]'],['[질문 2]','[답변 2]']], photos:['[인터뷰 사진]']},
-      ja:{title:'インタビュー', paragraphs:['[インタビュー相手の紹介]'], questions:[['[質問 1]','[回答 1]'],['[質問 2]','[回答 2]']], photos:['[インタビューの写真]']},
-      en:{title:'Interview', paragraphs:['[Interview participant and introduction]'], questions:[['[Question 1]','[Answer 1]'],['[Question 2]','[Answer 2]']], photos:['[Interview photo]']}
-    },
-    photos:[{id:'interview', image:'interview', x:.56, y:.18, mobileX:.52, mobileY:.13, tilt:-1}]
-  },
-  future: {
-    tab:'Future',
-    text:{
-      ko:{title:'앞으로의 이야기', paragraphs:['[학교의 비전과 목표]', '[향후 계획과 예정 활동]'], photos:['[미래 프로젝트 이미지]']},
-      ja:{title:'これからの話', paragraphs:['[学校のビジョンと目標]', '[今後の計画と活動]'], photos:['[今後のプロジェクト画像]']},
-      en:{title:'Looking ahead', paragraphs:['[School vision and goals]', '[Upcoming plans and activities]'], photos:['[Future project image]']}
-    },
-    photos:[{id:'project', image:'campus', x:.50, y:.12, mobileX:.50, mobileY:.12, tilt:0}]
-  }
-};
-
-const $ = selector => document.querySelector(selector);
-const opening = $('#opening');
-const archive = $('#archive');
-const reader = $('#reader');
-const journeyDock = $('#journey-dock');
-const journeyToggle = $('#journey-toggle');
-const journey = $('#journey');
-const journeySteps = [...journey.querySelectorAll('[data-step]')];
-const visitedChapters = new Set();
-const mailTrigger = $('#mail-trigger');
-const closeMail = $('#close-mail');
-const menu = $('#language-menu');
-const envelopeStack = menu.querySelector('.envelopes');
-const delivery = $('#delivery');
-const letterSpread = reader.querySelector('.letter-spread');
-const archiveFiles = [...archive.querySelectorAll('.file')];
-const sheet = reader.querySelector('.sheet');
-const letterIntro = reader.querySelector('.letter-intro');
-const lastPanel = reader.querySelector('.flight-bottom');
-const photoHelp = $('#photo-help');
-const chapterTabs = [...reader.querySelectorAll('.chapter-tab')];
-const pastLettering = $('#past-lettering');
-const photoLayer = $('#photo-layer');
-const status = $('#status');
-const mobile = matchMedia('(max-width:750px)');
-const reduced = matchMedia('(prefers-reduced-motion:reduce)');
-const languageNames = {ko:'한국어', ja:'日本語', en:'English'};
-// 수정 6. 뚜껑은 앞쪽으로 열린 다음 내려가고, 닫을 때 같은 경로를 거꾸로 움직입니다.
-const lidDuration = Number.parseFloat(getComputedStyle(opening).getPropertyValue('--door'));
-const lidMotion = opening.querySelector('.mail-door').animate([
-  {transform:'translateY(0) rotateX(0deg)',offset:0,easing:'cubic-bezier(.38,.12,.48,1)'},
-  {transform:'translateY(0) rotateX(-102deg)',offset:.52,easing:'cubic-bezier(.42,.08,.63,.95)'},
-  {transform:'translateY(27px) rotateX(-113deg)',offset:.74},
-  {transform:'translateY(145px) rotateX(-116deg)',offset:1}
-], {duration:lidDuration,fill:'both'});
-lidMotion.pause();
-lidMotion.currentTime = 0;
-let language = 'ko';
-let chapterId = 'past';
-let cards = [];
-let topLayer = 0;
-let activeDrag = null;
-let selectedCard = null;
-let previewedFile = null;
-
-function chapterLabel(chapter) {
-  const title = chapter.text[language].title;
-  return title ? chapter.tab + ' · ' + title : chapter.tab;
-}
-
-function translate() {
-  const labels = copy[language];
-  document.documentElement.lang = language;
-  document.title = labels.title;
-  document.querySelectorAll('[data-copy]').forEach(element => {
-    element.textContent = labels[element.dataset.copy];
+      const word = element('span', 'entrance-word');
+      const graphemes = segmenter ? Array.from(segmenter.segment(token), part => part.segment) : Array.from(token);
+      for (const grapheme of graphemes) {
+        const letter = element('span', 'entrance-letter', grapheme);
+        word.append(letter);
+        letters.push(letter);
+      }
+      visual.append(word);
+    }
+    source.replaceWith(accessible, visual);
+    return { source, accessible, visual };
   });
-  document.querySelectorAll('[data-label]').forEach(element => {
-    element.setAttribute('aria-label', labels[element.dataset.label]);
+
+  enteringText.add(node);
+  const interval = Math.min(21, 650 / letters.length);
+  const animations = letters.map((letter, i) => letter.animate(
+    [{ opacity: 0, transform: 'translateY(.6em)' }, { opacity: 1, transform: 'none' }],
+    { duration: 420, delay: delay + i * interval, easing: 'cubic-bezier(.2,.72,.25,1)', fill: 'backwards' }
+  ));
+  Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+    replacements.forEach(({ source, accessible, visual }) => {
+      accessible.replaceWith(source);
+      visual.remove();
+    });
+    enteringText.delete(node);
   });
-  for (const file of archiveFiles) {
-    const chapter = chapters[file.dataset.chapter];
-    file.setAttribute('aria-label', chapterLabel(chapter));
+}
+
+function reveal(root, start = 0) {
+  if (reducedMotion.matches) return;
+  root.querySelectorAll('[data-reveal]').forEach((node, i) => {
+    if (!node.getClientRects().length) return;
+    const delay = start + Math.min(i * 22, 220);
+    if (node.dataset.reveal === 'text') {
+      revealText(node, delay);
+    } else {
+      node.animate([{ opacity: 0, transform: 'translateY(22px)' }, {}],
+        { duration: 660, delay, easing: 'cubic-bezier(.2,.72,.25,1)', fill: 'backwards' });
+    }
+  });
+}
+
+function storyHref(story) {
+  return '#story/' + story.id;
+}
+
+function number(value) {
+  return String(value).padStart(2, '0');
+}
+
+function imageAlt(photo) {
+  return typeof photo.alt === 'string' ? photo.alt : photo.alt?.[language] ?? photo.alt?.ko ?? '';
+}
+
+function media(photo, tone, className, eager = false) {
+  const panel = element('div', className ? 'media ' + className : 'media');
+  panel.dataset.reveal = '';
+  panel.style.setProperty('--tone', tone);
+
+  function showPlaceholder(missing = false) {
+    const label = element('span', 'media-empty');
+    label.dataset.reveal = 'text';
+    label.dataset.i18n = missing ? 'imageError' : 'imagePending';
+    label.textContent = copy[label.dataset.i18n];
+    panel.classList.add('is-empty');
+    panel.replaceChildren(label);
   }
+
+  if (!photo.src.trim()) {
+    showPlaceholder();
+    return panel;
+  }
+
+  const image = element('img');
+  image.alt = imageAlt(photo);
+  image.loading = eager ? 'eager' : 'lazy';
+  image.decoding = 'async';
+  image.addEventListener('error', () => showPlaceholder(true), { once: true });
+  panel.append(image);
+  image.src = photo.src;
+  return panel;
 }
 
-// 수정 7. 오른쪽 진행 메뉴의 항목 순서는 HTML의 .journey 목록에서 수정합니다.
-function expandJourney(expanded) {
-  journeyToggle.setAttribute('aria-expanded', String(expanded));
-  journey.hidden = !expanded;
-}
+const cards = [];
+const indexButtons = [];
 
-function updateJourney(step) {
-  if (Object.hasOwn(chapters, step)) visitedChapters.add(step);
-  for (const button of journeySteps) {
-    const destination = button.dataset.step;
-    button.parentElement.hidden = Object.hasOwn(chapters, destination) && !visitedChapters.has(destination);
-    if (destination === step) button.setAttribute('aria-current','step');
+stories.forEach((story, index) => {
+  const button = element('button', 'index-button');
+  button.dataset.reveal = 'text';
+  button.type = 'button';
+  button.setAttribute('aria-controls', 'gallery');
+  const listTitle = element('span', '', story.title);
+  listTitle.lang = 'en';
+  button.append(decoration('index-number', number(index + 1)), listTitle);
+  button.addEventListener('click', () => goToCard(index));
+  indexButtons.push(button);
+  storyIndex.append(button);
+
+  const card = element('a', 'story-card');
+  card.href = storyHref(story);
+  card.setAttribute('aria-label', copy.readStory(story.title));
+  const label = element('div', 'card-label');
+  label.dataset.reveal = 'text';
+  const cardTitle = element('span', 'card-title', story.title);
+  cardTitle.lang = 'en';
+  label.append(cardTitle, decoration('card-number', number(index + 1)));
+  card.append(media(story.cover, story.tone, '', index === 0), label);
+  cards.push(card);
+  gallery.append(card);
+});
+
+function setActive(index) {
+  activeIndex = index;
+  const story = stories[index];
+  indexButtons.forEach((button, i) => {
+    if (i === index) button.setAttribute('aria-current', 'true');
     else button.removeAttribute('aria-current');
+    cards[i].classList.toggle('is-active', i === index);
+  });
+  activeTitle.textContent = story.title;
+  activeTitle.href = storyHref(story);
+  activeTopic.textContent = copy.stories[story.id].caption;
+  storyCount.textContent = number(index + 1) + ' / ' + number(stories.length);
+  previousButton.disabled = index === 0;
+  nextButton.disabled = index === stories.length - 1;
+}
+
+function stopGlide() {
+  cancelAnimationFrame(glideFrame);
+  glideFrame = 0;
+  lastGlideTime = 0;
+  requestedCard = null;
+  gallery.classList.remove('is-gliding');
+}
+
+function updateGlide(time) {
+  const elapsed = lastGlideTime ? Math.min(time - lastGlideTime, 40) : 16;
+  lastGlideTime = time;
+  const remaining = glideTarget - glidePosition;
+  if (Math.abs(remaining) < .8 || reducedMotion.matches) {
+    gallery.scrollTop = glideTarget;
+    stopGlide();
+    return;
+  }
+  glidePosition += remaining * (1 - Math.exp(-elapsed / 145));
+  gallery.scrollTop = glidePosition;
+  glideFrame = requestAnimationFrame(updateGlide);
+}
+
+function glideTo(top, cardIndex = null) {
+  const maximum = gallery.scrollHeight - gallery.clientHeight;
+  glideTarget = Math.max(0, Math.min(maximum, top));
+  requestedCard = cardIndex;
+  if (!glideFrame) {
+    glidePosition = gallery.scrollTop;
+    gallery.classList.add('is-gliding');
+    glideFrame = requestAnimationFrame(updateGlide);
   }
 }
 
-function showScene(scene, focus) {
-  for (const candidate of [opening, archive, reader]) candidate.hidden = candidate !== scene;
-  journeyDock.hidden = scene === opening;
-  journeyDock.inert = false;
-  if (journeyDock.hidden) expandJourney(false);
-  else updateJourney(scene === archive ? 'archive' : chapterId);
-  window.scrollTo(0, 0);
-  focus.focus({preventScroll:true});
+function centerY(node) {
+  const bounds = node.getBoundingClientRect();
+  return (bounds.top + bounds.bottom) / 2;
 }
 
-function launchEnvelopes() {
-  const mouth = mailTrigger.getBoundingClientRect();
-  const stack = envelopeStack.getBoundingClientRect();
-  const originX = mouth.left + mouth.width * .61;
-  const originY = mouth.top + mouth.height * .8;
-  for (const envelope of envelopeStack.children) {
-    const centerX = stack.left + envelope.offsetLeft + envelope.offsetWidth / 2;
-    const centerY = stack.top + envelope.offsetTop + envelope.offsetHeight / 2;
-    envelope.style.setProperty('--from-x', originX - centerX + 'px');
-    envelope.style.setProperty('--from-y', originY - centerY + 'px');
+function goToCard(index, { revealGrid = true, animate = true } = {}) {
+  const card = cards[index];
+  if (!card) return;
+  setActive(index);
+  if (gallery.dataset.layout === 'grid') {
+    if (revealGrid) {
+      card.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      card.focus({ preventScroll: true });
+    }
+    return;
   }
-  envelopeStack.classList.add('is-entering');
-}
 
-function moveLid(isOpen, instant = reduced.matches) {
-  const destination = isOpen ? lidDuration : 0;
-  if (instant) {
-    lidMotion.pause();
-    lidMotion.currentTime = destination;
-  } else if (lidMotion.currentTime !== destination) {
-    lidMotion.updatePlaybackRate(isOpen ? 1 : -1);
-    lidMotion.play();
+  const top = gallery.scrollTop + centerY(card) - centerY(gallery);
+  if (animate && !reducedMotion.matches) {
+    glideTo(top, index);
+  } else {
+    stopGlide();
+    gallery.scrollTop = top;
   }
 }
 
-function toggleMailbox(isOpen) {
-  opening.classList.toggle('is-open', isOpen);
-  moveLid(isOpen);
-  mailTrigger.setAttribute('aria-expanded', String(isOpen));
-  mailTrigger.disabled = isOpen;
-  menu.hidden = !isOpen;
-  closeMail.hidden = !isOpen;
-  if (isOpen) launchEnvelopes();
-  else envelopeStack.classList.remove('is-entering');
-  (isOpen ? menu.querySelector('button') : mailTrigger).focus({preventScroll:true});
+function syncActive() {
+  if (visibleView !== home || gallery.dataset.layout === 'grid' || requestedCard !== null) return;
+  const middle = centerY(gallery);
+  const index = cards.map(card => Math.abs(centerY(card) - middle))
+    .reduce((nearest, distance, i, distances) => distance < distances[nearest] ? i : nearest, 0);
+  if (index !== activeIndex) setActive(index);
 }
 
-reduced.addEventListener('change', () => {
-  if (reduced.matches) moveLid(opening.classList.contains('is-open'), true);
+gallery.addEventListener('scroll', () => {
+  if (scrollFrame) return;
+  scrollFrame = requestAnimationFrame(() => {
+    scrollFrame = 0;
+    syncActive();
+  });
+}, { passive: true });
+
+gallery.addEventListener('keydown', event => {
+  if (event.target !== gallery || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+  event.preventDefault();
+  goToCard(activeIndex + (event.key === 'ArrowUp' ? -1 : 1));
 });
 
-function waitForMotion(elements) {
-  const animations = elements.flatMap(element => element.getAnimations());
-  return Promise.allSettled(animations.map(animation => animation.finished));
+gallery.addEventListener('wheel', event => {
+  if (gallery.dataset.layout !== 'vertical' || reducedMotion.matches || !event.cancelable
+    || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+  const multiplier = event.deltaMode === 1 ? 26 : event.deltaMode === 2 ? gallery.clientHeight : 1;
+  const from = glideFrame && requestedCard === null ? glideTarget : gallery.scrollTop;
+  event.preventDefault();
+  gallery.classList.add('is-wheel-driven');
+  glideTo(from + event.deltaY * multiplier * .83);
+}, { passive: false });
+
+gallery.addEventListener('pointerdown', event => {
+  stopGlide();
+  syncActive();
+  if (event.pointerType === 'touch') gallery.classList.remove('is-wheel-driven');
+}, { passive: true });
+
+function updateGalleryTip() {
+  galleryTip.textContent = gallery.dataset.layout === 'grid' ? copy.gridTip : copy.verticalTip;
 }
 
-// 마우스·키보드는 버튼의 click을 사용하고, 터치에서는 같은 곳에 손을 뗀 탭도 처리합니다.
-function onActivate(button, activate) {
-  let tap = null;
-  let fallback;
-  let fallbackHandled = false;
-  button.addEventListener('click', event => {
-    clearTimeout(fallback);
-    const fromTouch = event.pointerType === 'touch' || event.sourceCapabilities?.firesTouchEvents;
-    if (fromTouch && fallbackHandled) return;
-    activate(fromTouch ? 'touch' : 'click');
-  });
-  button.addEventListener('pointerdown', event => {
-    clearTimeout(fallback);
-    fallbackHandled = false;
-    if (event.isPrimary && event.pointerType === 'touch') {
-      tap = {id:event.pointerId, x:event.clientX, y:event.clientY};
+function applyLayout(layout) {
+  stopGlide();
+  gallery.classList.remove('is-wheel-driven');
+  gallery.dataset.layout = layout;
+  document.body.dataset.layout = layout;
+  gallery.scrollTo(0, 0);
+  updateGalleryTip();
+  layoutButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.layout === layout)));
+  goToCard(activeIndex, { revealGrid: false, animate: false });
+}
+
+async function transition(pageChange = false) {
+  if (transitioning) return;
+  transitioning = true;
+
+  const elements = pageChange ? [visibleView, siteHeader, siteFooter] : [visibleView];
+  const outgoing = reducedMotion.matches ? [] : elements.filter(node => node.getClientRects().length).map(node =>
+    node.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(20px)' }],
+      { duration: 270, easing: 'cubic-bezier(.4,0,.65,1)', fill: 'forwards' })
+  );
+  if (outgoing.length) await Promise.allSettled(outgoing.map(animation => animation.finished));
+  outgoing.forEach(animation => animation.cancel());
+
+  const layout = pendingLayout;
+  pendingLayout = null;
+  if (location.hash !== renderedHash) {
+    route();
+  } else {
+    if (visibleView === home && layout && layout !== gallery.dataset.layout) applyLayout(layout);
+    if (outgoing.length) {
+      reveal(visibleView);
+      if (pageChange) {
+        reveal(siteHeader);
+        if (visibleView !== home) reveal(siteFooter, 120);
+      }
     }
-  });
-  button.addEventListener('pointermove', event => {
-    if (tap?.id === event.pointerId && Math.hypot(tap.x - event.clientX, tap.y - event.clientY) > 10) tap = null;
-  });
-  button.addEventListener('pointercancel', event => {
-    if (tap?.id === event.pointerId) tap = null;
-  });
-  button.addEventListener('pointerup', event => {
-    if (tap?.id !== event.pointerId) return;
-    const distance = Math.hypot(tap.x - event.clientX, tap.y - event.clientY);
-    tap = null;
-    const releaseTarget = document.elementFromPoint(event.clientX, event.clientY);
-    if (distance <= 10 && button.contains(releaseTarget)) {
-      // 기본 탭 click을 먼저 기다려 새로 열린 화면에 같은 탭이 다시 적용되지 않게 합니다.
-      fallback = setTimeout(() => {
-        if (button.disabled || button.closest('[hidden],[inert]')) return;
-        fallbackHandled = true;
-        activate('touch');
-      }, 90);
-    }
-  });
+  }
+  transitioning = false;
 }
 
-onActivate(mailTrigger, () => {
-  if (menu.hidden && delivery.hidden) toggleMailbox(true);
-});
-onActivate(closeMail, () => {
-  if (!menu.hidden) toggleMailbox(false);
-});
-opening.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !menu.hidden) toggleMailbox(false);
-});
-
-document.querySelectorAll('[data-lang]').forEach(button => {
-  onActivate(button, async () => {
-    if (menu.hidden) return;
-    const origin = button.getBoundingClientRect();
-    const angle = getComputedStyle(button).rotate;
-    language = button.dataset.lang;
-    translate();
-    menu.hidden = true;
-    envelopeStack.classList.remove('is-entering');
-    closeMail.hidden = true;
-    opening.classList.add('is-delivering');
-    if (!reduced.matches) {
-      const name = $('#delivery-language');
-      name.textContent = languageNames[language];
-      name.lang = language;
-      delivery.hidden = false;
-      const envelope = delivery.querySelector('.delivery-envelope');
-      envelope.style.setProperty('--entry-x', origin.left + origin.width / 2 - delivery.clientWidth / 2 + 'px');
-      envelope.style.setProperty('--entry-y', origin.top + origin.height / 2 - delivery.clientHeight / 2 + 'px');
-      envelope.style.setProperty('--entry-scale', Math.max(.22, origin.width / envelope.offsetWidth));
-      envelope.style.setProperty('--entry-angle', angle === 'none' ? '0deg' : angle);
-      delivery.focus({preventScroll:true});
-      await waitForMotion([envelope]);
-    }
-    showScene(archive, $('#archive-title'));
-    delivery.hidden = true;
-    opening.classList.remove('is-delivering', 'is-open');
-    moveLid(false, true);
-    mailTrigger.disabled = false;
-    mailTrigger.setAttribute('aria-expanded','false');
+layoutButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    const layout = button.dataset.layout;
+    if (!transitioning && gallery.dataset.layout === layout) return;
+    pendingLayout = layout;
+    transition();
   });
 });
 
-function returnToOpening(chooseLanguage = false) {
-  stopDrag();
-  selectCard(null);
-  previewChapter(null);
-  showScene(opening, mailTrigger);
-  if (chooseLanguage) toggleMailbox(true);
+previousButton.addEventListener('click', () => goToCard(activeIndex - 1));
+nextButton.addEventListener('click', () => goToCard(activeIndex + 1));
+document.querySelector('.skip-link').addEventListener('click', event => {
+  event.preventDefault();
+  main.focus();
+});
+
+function renderStory(index) {
+  const story = stories[index];
+  const text = copy.stories[story.id];
+  const back = element('a', 'back-link', copy.back);
+  back.href = '#';
+
+  const sidebar = element('div', 'story-sidebar');
+  const header = element('header', 'story-heading');
+  const heading = element('h1', '', story.title);
+  heading.id = 'story-title';
+  heading.lang = 'en';
+  heading.tabIndex = -1;
+  header.append(element('p', 'story-position', number(index + 1) + ' / ' + number(stories.length) + '　' + text.topic),
+    heading, element('p', 'story-intro', text.intro));
+  sidebar.append(header, back);
+
+  const interview = element('section', 'interview');
+  const transcript = element('dl');
+  text.questions.forEach(({ question, answer }) => {
+    transcript.append(element('dt', '', question), element('dd', answer ? '' : 'pending', answer || copy.answerPending));
+  });
+  interview.append(element('h2', '', copy.interview), transcript);
+
+  const photos = element('div', 'detail-photos');
+  photos.append(media(story.cover, story.tone, 'detail-cover', true));
+  story.photos.forEach(photo => photos.append(media(photo, story.tone)));
+
+  const nextStory = stories[index + 1];
+  const next = element('a', 'next-story');
+  next.href = nextStory ? storyHref(nextStory) : '#';
+  const nextLabel = element('span', '', nextStory ? copy.nextCue : copy.backToList);
+  if (nextStory) {
+    const nextTitle = element('span', '', nextStory.title);
+    nextTitle.lang = 'en';
+    nextLabel.append(nextTitle);
+  }
+  next.append(nextLabel, decoration('', '↗'));
+  const content = element('div', 'story-content');
+  content.append(photos, interview, next);
+  storyView.replaceChildren(sidebar, content);
+  storyView.querySelectorAll('h1, h2, p, dt, dd, a').forEach(node => { node.dataset.reveal = 'text'; });
+  return heading;
 }
 
-onActivate(journeyToggle, () => {
-  if (!journeyDock.hidden && !journeyDock.inert) expandJourney(journey.hidden);
+function updatePageTitle() {
+  const title = visibleView === home ? copy.homeTitle : visibleView === about ? copy.aboutTab : stories[openedStory].title;
+  document.title = title + ' | Ps. U';
+}
+
+function readLanguage() {
+  try {
+    const stored = localStorage.getItem(languagePreference);
+    if (Object.hasOwn(translations, stored)) return stored;
+  } catch {
+    // Browsers can disable storage for local HTML files.
+  }
+  return 'ko';
+}
+
+function applyLanguage() {
+  document.documentElement.lang = language;
+  document.querySelector('meta[name="description"]').content = copy.description;
+  document.querySelectorAll('[data-i18n]').forEach(node => { node.textContent = copy[node.dataset.i18n]; });
+  document.querySelectorAll('[data-i18n-label]').forEach(node => {
+    node.setAttribute('aria-label', copy[node.dataset.i18nLabel]);
+  });
+  languageButtons.forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.language === language));
+  });
+  cards.forEach((card, index) => {
+    const story = stories[index];
+    card.setAttribute('aria-label', copy.readStory(story.title));
+    const image = card.querySelector('img');
+    if (image) image.alt = imageAlt(story.cover);
+  });
+  updateGalleryTip();
+  setActive(activeIndex);
+  if (visibleView === storyView) {
+    const scroll = window.scrollY;
+    renderStory(openedStory);
+    window.scrollTo(0, scroll);
+  }
+  updatePageTitle();
+}
+
+function setLanguageMenu(open) {
+  languageOptions.hidden = !open;
+  languageToggle.setAttribute('aria-expanded', String(open));
+}
+
+languagePicker.hidden = false;
+languageToggle.addEventListener('click', () => setLanguageMenu(languageOptions.hidden));
+languageButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    const selected = button.dataset.language;
+    if (language !== selected) {
+      language = selected;
+      copy = translations[language];
+      applyLanguage();
+      try {
+        localStorage.setItem(languagePreference, language);
+      } catch {
+        // Switching languages still works for the current page.
+      }
+    }
+    setLanguageMenu(false);
+    languageToggle.focus();
+  });
 });
 document.addEventListener('click', event => {
-  if (!journey.hidden && !journeyDock.inert && !journeyDock.contains(event.target)) expandJourney(false);
+  if (!languageOptions.hidden && !languagePicker.contains(event.target)) setLanguageMenu(false);
 });
-document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape' || event.defaultPrevented || journey.hidden || journeyDock.inert) return;
+languagePicker.addEventListener('focusout', event => {
+  if (event.relatedTarget && !languagePicker.contains(event.relatedTarget)) setLanguageMenu(false);
+});
+languagePicker.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || languageOptions.hidden) return;
   event.preventDefault();
-  expandJourney(false);
-  journeyToggle.focus({preventScroll:true});
+  setLanguageMenu(false);
+  languageToggle.focus();
 });
 
-function addText(container, tag, text) {
-  const element = document.createElement(tag);
-  element.textContent = text;
-  container.append(element);
-}
+function route(initial = false) {
+  const hash = location.hash;
+  renderedHash = hash;
+  const index = stories.findIndex(story => storyHref(story) === hash);
+  const destination = index !== -1 ? storyView : hash === '#about' ? about : home;
+  const lastView = visibleView;
 
-function announce(key) {
-  status.textContent = key ? copy[language][key] : '';
-}
-
-function previewChapter(file) {
-  previewedFile?.classList.remove('is-previewed');
-  previewedFile = file;
-  previewedFile?.classList.add('is-previewed');
-}
-
-async function unfoldChapter(source) {
-  const packet = source.querySelector('.folded-paper').getBoundingClientRect();
-  const archiveBounds = archive.getBoundingClientRect();
-  // 목록은 선택했던 위치에 고정하고, 실제 편지의 세 단은 처음부터 최종 자리에서 펼칩니다.
-  archive.style.setProperty('--archive-top', archiveBounds.top + 'px');
-  archive.style.setProperty('--archive-height', archiveBounds.height + 'px');
-  archive.classList.add('is-leaving');
-  archive.inert = true;
-  journeyDock.inert = true;
-  source.classList.add('is-selected');
-  reader.classList.add('is-unfolding');
-  reader.inert = true;
-  reader.hidden = false;
-  document.documentElement.classList.add('is-opening-letter');
-  window.scrollTo(0, 0);
-
-  const intro = letterIntro.getBoundingClientRect();
-  const introCenterX = intro.left + intro.width / 2;
-  const introCenterY = intro.top + intro.height / 2;
-  const packetBounds = {
-    '--packet-from-x':packet.left + packet.width / 2 - introCenterX,
-    '--packet-from-y':packet.top + packet.height / 2 - introCenterY,
-    '--packet-center-y':window.innerHeight / 2 - introCenterY
-  };
-  for (const [property, value] of Object.entries(packetBounds)) {
-    sheet.style.setProperty(property, value + 'px');
+  if (lastView === home && destination !== home) {
+    stopGlide();
+    syncActive();
+    homePosition = { gallery: gallery.scrollTop, page: window.scrollY };
   }
-  sheet.style.setProperty('--packet-scale-x', packet.height / intro.width);
-  sheet.style.setProperty('--packet-scale-y', packet.width / intro.height);
-  sheet.classList.add('paper-in-motion');
-  cards.forEach(card => draw(card));
-  await waitForMotion([letterIntro, lastPanel]);
-
-  sheet.classList.remove('paper-in-motion');
-  archive.hidden = true;
-  archive.inert = false;
-  archive.classList.remove('is-leaving');
-  source.classList.remove('is-selected');
-  previewChapter(null);
-  reader.classList.remove('is-unfolding');
-  reader.classList.add('is-revealing');
-  await waitForMotion([$('.header-rule'), chapterTabs[0], photoLayer]);
-
-  reader.classList.remove('is-revealing');
-  reader.inert = false;
-  document.documentElement.classList.remove('is-opening-letter');
-}
-
-
-function renderChapter(id) {
-  chapterId = id;
-  const chapter = chapters[id];
-  const content = chapter.text[language];
-  reader.dataset.chapter = id;
-  const title = $('#reader-title');
-  if (id === 'past') {
-    title.lang = 'en';
-    title.replaceChildren(pastLettering.content.cloneNode(true));
-  } else {
-    title.removeAttribute('lang');
-    title.textContent = content.title;
+  let heading = destination.querySelector('h1');
+  if (destination === storyView) {
+    heading = renderStory(index);
+    openedStory = index;
   }
-  const body = $('#chapter-body');
-  body.replaceChildren();
-  content.paragraphs?.forEach(text => addText(body, 'p', text));
-  if (content.questions) {
-    const list = document.createElement('dl');
-    for (const [question, answer] of content.questions) {
-      addText(list, 'dt', question);
-      addText(list, 'dd', answer);
-    }
-    body.append(list);
+
+  [home, storyView, about].forEach(view => { view.hidden = view !== destination; });
+  visibleView = destination;
+  document.body.dataset.view = destination.id;
+  setLanguageMenu(false);
+  homeLink.removeAttribute('aria-current');
+  aboutLink.removeAttribute('aria-current');
+  (destination === about ? aboutLink : homeLink).setAttribute('aria-current', destination === storyView ? 'location' : 'page');
+  updatePageTitle();
+
+  if (destination === home && lastView !== home) {
+    gallery.scrollTop = homePosition.gallery;
+    window.scrollTo(0, homePosition.page);
+    const card = lastView === storyView ? cards[openedStory] : null;
+    const cardBounds = card?.getBoundingClientRect();
+    const galleryBounds = gallery.getBoundingClientRect();
+    const cardVisible = cardBounds && cardBounds.left < galleryBounds.right && cardBounds.right > galleryBounds.left
+      && cardBounds.top < galleryBounds.bottom && cardBounds.bottom > galleryBounds.top
+      && cardBounds.top < window.innerHeight && cardBounds.bottom > 0;
+    (cardVisible ? card : heading).focus({ preventScroll: true });
+  } else if (destination !== home) {
+    window.scrollTo(0, 0);
+    if (!initial) heading.focus({ preventScroll: true });
   }
-  for (const tab of chapterTabs) {
-    const destination = chapters[tab.dataset.chapter];
-    if (tab.dataset.chapter === id) tab.setAttribute('aria-current','page');
-    else tab.removeAttribute('aria-current');
-    tab.setAttribute('aria-label', chapterLabel(destination));
-  }
-  announce('');
-  renderPhotos(chapter.photos, content.photos);
-  return title;
+
+  reveal(siteHeader);
+  reveal(destination, initial ? 65 : 0);
+  if (destination !== home) reveal(siteFooter, 120);
 }
 
-async function openChapter(source) {
-  if (!reader.hidden) return;
-  const title = renderChapter(source.dataset.chapter);
-  if (!reduced.matches) await unfoldChapter(source);
-  else previewChapter(null);
-  showScene(reader, title);
-  cards.forEach(card => draw(card));
-}
-
-// 화면이 돌아가거나 창 크기가 바뀌면 기존 좌표의 회전을 끝내고 새 배치에서 본문을 표시합니다.
-window.addEventListener('resize', () => {
-  if (!sheet.classList.contains('paper-in-motion')) return;
-  for (const element of [letterIntro, lastPanel]) {
-    for (const animation of element.getAnimations()) animation.finish();
-  }
-});
-
-async function switchChapter(id) {
-  if (reader.inert || chapterId === id) return;
-  reader.inert = true;
-  journeyDock.inert = true;
-  const layers = [letterSpread, photoLayer];
-  const fadeOut = reduced.matches ? [] : layers.map(layer => layer.animate(
-    [{opacity:1},{opacity:0}], {duration:140,easing:'ease-in',fill:'forwards'}));
-  await Promise.allSettled(fadeOut.map(animation => animation.finished));
-
-  const title = renderChapter(id);
-  window.scrollTo(0, 0);
-  cards.forEach(card => draw(card));
-  const fadeIn = !fadeOut.length || reduced.matches ? [] : layers.map(layer => layer.animate(
-    [{opacity:0},{opacity:1}], {duration:240,easing:'ease-out'}));
-  fadeOut.forEach(animation => animation.cancel());
-  await Promise.allSettled(fadeIn.map(animation => animation.finished));
-  reader.inert = false;
-  journeyDock.inert = false;
-  updateJourney(id);
-  title.focus({preventScroll:true});
-}
-
-archiveFiles.forEach(button => {
-  onActivate(button, input => {
-    if (!reader.hidden) return;
-    if (input === 'touch' && button !== previewedFile) {
-      previewChapter(button);
-      return;
-    }
-    openChapter(button);
-  });
-});
-chapterTabs.forEach(button => onActivate(button, () => switchChapter(button.dataset.chapter)));
-function returnToArchive() {
-  if (reader.inert || reader.hidden) return;
-  stopDrag();
-  selectCard(null);
-  showScene(archive, archiveFiles.find(file => file.dataset.chapter === chapterId));
-}
-onActivate($('#back'), returnToArchive);
-journeySteps.forEach(button => {
-  onActivate(button, () => {
-    if (journey.hidden || journeyDock.inert) return;
-    const step = button.dataset.step;
-    if (step === 'start' || step === 'language') returnToOpening(step === 'language');
-    else if (step === 'archive') returnToArchive();
-    else if (reader.hidden) openChapter(archiveFiles.find(file => file.dataset.chapter === step));
-    else switchChapter(step);
-  });
-});
-
-// 수정 5. 좌표는 화면 내 이동 가능 거리의 0~1 비율입니다. 이전에 저장한 배치는 읽어서 표시합니다.
-const storageKey = () => 'school-post.full-layout.v2.' + chapterId;
-const clamp = value => Math.min(1, Math.max(0, value));
-const arrows = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]};
-const observer = new ResizeObserver(() => {
-  if (!reader.hidden) cards.forEach(card => draw(card));
-});
-observer.observe(photoLayer);
-
-function readLayout() {
-  try { return JSON.parse(localStorage.getItem(storageKey())) || {}; }
-  catch { return {}; }
-}
-
-function renderPhotos(photos, captions) {
-  stopDrag();
-  selectCard(null);
-  cards.forEach(card => observer.unobserve(card.element));
-  photoLayer.replaceChildren();
-  const stored = readLayout();
-  topLayer = 0;
-  cards = photos.map((photo, index) => {
-    const element = document.createElement('button');
-    element.type = 'button';
-    element.className = 'photo';
-    element.dataset.photo = photo.id;
-    element.setAttribute('aria-describedby','photo-help');
-    element.setAttribute('aria-pressed','false');
-    element.style.setProperty('--tilt', photo.tilt + 'deg');
-    element.append($('#image-' + photo.image).content.cloneNode(true));
-    const img = element.querySelector('img');
-    if (img) img.draggable = false;
-    addText(element, 'span', captions[index]);
-    const found = stored[photo.id];
-    const moved = Number.isFinite(found?.x) && Number.isFinite(found?.y);
-    const layer = moved && Number.isSafeInteger(found.layer) && found.layer >= 0 ? found.layer : 0;
-    const card = {photo, element, layer, moved, x:moved ? clamp(found.x) : 0, y:moved ? clamp(found.y) : 0};
-    topLayer = Math.max(topLayer, layer);
-    bindPhoto(card);
-    photoLayer.append(element);
-    observer.observe(element);
-    return card;
-  });
-}
-
-function position(card, area) {
-  if (card.moved) return {x:card.x, y:card.y};
-  const {photo,element} = card;
-  const travel = area ?? bounds(element);
-  const canvas = photoLayer.getBoundingClientRect();
-  // 접힘이 회전하는 동안에도 배치 좌표는 펼친 종이 위의 위치를 사용합니다.
-  const galleryTop = letterSpread.getBoundingClientRect().top - canvas.top + lastPanel.offsetTop;
-  const top = galleryTop + 16;
-  const bottom = galleryTop + photoHelp.offsetTop - element.offsetHeight - 16;
-  const fraction = mobile.matches ? photo.mobileY : photo.y;
-  const inset = top + Math.max(0, bottom - top) * fraction;
-  return {x:mobile.matches ? photo.mobileX : photo.x, y:travel.height ? clamp((inset - travel.top) / travel.height) : 0};
-}
-
-function bounds(element) {
-  const rect = element.getBoundingClientRect();
-  const left = Math.max(0, (rect.width - element.offsetWidth) / 2) + 5;
-  const top = Math.max(0, (rect.height - element.offsetHeight) / 2) + 5;
-  return {
-    left, top,
-    width:Math.max(0, photoLayer.clientWidth - element.offsetWidth - 2 * left),
-    height:Math.max(0, photoLayer.clientHeight - element.offsetHeight - 2 * top)
-  };
-}
-
-function draw(card, area = bounds(card.element)) {
-  const {x,y} = position(card, area);
-  card.element.style.left = area.left + area.width * x + 'px';
-  card.element.style.top = area.top + area.height * y + 'px';
-  card.element.style.zIndex = card.layer;
-}
-
-function move(card, x, y, area) {
-  card.moved = true;
-  card.x = clamp(x);
-  card.y = clamp(y);
-  draw(card, area);
-}
-
-function bringForward(card) {
-  card.layer = ++topLayer;
-  draw(card);
-}
-
-function selectCard(card) {
-  if (selectedCard) {
-    selectedCard.element.dataset.selected = 'false';
-    selectedCard.element.setAttribute('aria-pressed','false');
-  }
-  selectedCard = card;
-  if (card) {
-    card.element.dataset.selected = 'true';
-    card.element.setAttribute('aria-pressed','true');
-    bringForward(card);
-  }
-}
-
-function stopDrag() {
-  if (!activeDrag) return;
-  activeDrag.card.element.classList.remove('is-dragging');
-  activeDrag = null;
-}
-
-function bindPhoto(card) {
-  const {element} = card;
-  let suppressClick = false;
-  element.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || activeDrag) return;
-    suppressClick = false;
-    activeDrag = {id:event.pointerId, card, x:event.clientX, y:event.clientY, start:position(card)};
-    element.setPointerCapture(event.pointerId);
-  });
-  element.addEventListener('pointermove', event => {
-    if (activeDrag?.id !== event.pointerId || activeDrag.card !== card) return;
-    const dx = event.clientX - activeDrag.x;
-    const dy = event.clientY - activeDrag.y;
-    if (!suppressClick) {
-      if (Math.hypot(dx,dy) < 5) return;
-      suppressClick = true;
-      selectCard(null);
-      bringForward(card);
-      element.classList.add('is-dragging');
-      announce('');
-    }
-    const area = bounds(element);
-    const {x,y} = activeDrag.start;
-    move(card, x + (area.width ? dx / area.width : 0), y + (area.height ? dy / area.height : 0), area);
-  });
-  for (const name of ['pointerup','pointercancel','lostpointercapture']) {
-    element.addEventListener(name, event => {
-      if (activeDrag?.id === event.pointerId && activeDrag.card === card) stopDrag();
-    });
-  }
-  element.addEventListener('click', event => {
-    if (suppressClick && event.detail) return;
-    const next = selectedCard === card ? null : card;
-    selectCard(next);
-    announce(next ? 'picked' : 'canceled');
-  });
-  element.addEventListener('keydown', event => {
-    const direction = arrows[event.key];
-    if (!Array.isArray(direction)) return;
-    event.preventDefault();
-    bringForward(card);
-    const area = bounds(element);
-    const {x,y} = position(card);
-    const step = event.shiftKey ? 32 : 10;
-    move(card, x + (area.width ? direction[0] * step / area.width : 0),
-      y + (area.height ? direction[1] * step / area.height : 0), area);
-  });
-}
-
-reader.addEventListener('click', event => {
-  if (!selectedCard || event.target.closest('button,a,input')) return;
-  const card = selectedCard;
-  const rect = photoLayer.getBoundingClientRect();
-  const area = bounds(card.element);
-  const x = event.clientX - rect.left - card.element.offsetWidth / 2 - area.left;
-  const y = event.clientY - rect.top - card.element.offsetHeight / 2 - area.top;
-  move(card, area.width ? x / area.width : 0, area.height ? y / area.height : 0, area);
-  selectCard(null);
-  announce('placed');
-});
-reader.addEventListener('keydown', event => {
-  if (event.key !== 'Escape' || !selectedCard) return;
-  selectCard(null);
-  announce('canceled');
+applyLanguage();
+goToCard(activeIndex, { animate: false });
+history.scrollRestoration = 'manual';
+route(true);
+window.addEventListener('hashchange', () => {
+  pendingLayout = null;
+  transition(true);
 });
