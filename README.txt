@@ -1,14 +1,21 @@
-School Post
+Ps. U
+=====
 
-ZIP을 모두 푼 다음 원하는 HTML 파일을 브라우저에서 여세요.
+실행
+루트의 index.html을 열면 source/index.html로 이동합니다.
+source/index.html을 바로 열어도 됩니다. 설치나 빌드 과정은 없습니다.
 
-- preview.html — 웹사이트를 바로 체험하는 단일 HTML 파일입니다. 스타일, 동작, 이미지가 파일 안에 들어 있습니다.
-- design-system.html — 색상, 글꼴, 편지 모양과 전환을 설명하는 디자인 가이드입니다.
-- source/index.html — 편집용 웹사이트의 시작 파일입니다.
-- source/styles.css — 웹사이트의 디자인과 애니메이션입니다.
-- source/script.js — 언어별 문구, 편지 본문, 메뉴와 사진 이동 기능입니다.
-- source/design-system.css — 디자인 시스템의 스타일입니다.
-- source/assets/ — 종이 텍스처, 예시 사진, C안 디자인 시안입니다.
+사진 추가
+1. 사진 파일을 source/assets/에 넣습니다.
+2. source/script.js 상단의 stories에서 원하는 이야기의 cover와 photos를 찾습니다.
+3. src에 assets/파일이름.jpg를, alt에 실제 사진을 설명하는 문구를 넣습니다.
+   예: { src: 'assets/first-semester.jpg', alt: '첫 학기 수업이 열린 강의동 입구' }
+   언어별 설명을 적으려면 alt를 { ko: '강의동 입구', ja: '講義棟の入口', en: 'Entrance to the lecture hall' } 형식으로 넣습니다.
+   cover는 홈과 상세 화면 상단에 같이 표시됩니다.
+   photos는 상세 화면의 추가 사진입니다. 항목을 더 넣으면 사진 자리도 늘어납니다.
+   src가 빈 항목에는 사진을 추가할 자리가 표시됩니다.
 
-사이트를 수정할 때는 source 폴더의 파일을 편집하세요.
-preview.html은 이 ZIP에 담긴 시점의 독립 실행본입니다.
+인터뷰 수정
+공통 제목은 source/script.js의 stories에서 수정합니다.
+source/translations.js의 ko, ja, en에 화면 문구가 있고, 각 언어의 stories에 주제, 소개, 질문과 답변이 있습니다.
+해당 언어의 answer에 실제 인터뷰 답변을 넣으면 상세 화면에 표시됩니다.
