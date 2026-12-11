@@ -7,6 +7,8 @@ const translations = {
     chooseLanguage: '언어 선택',
     homeTitle: '당신을 위한 편지',
     homeHeading: '당신을 위한 편지',
+    introMessage: 'A letter for you has arrived.',
+    introAction: '시작 화면',
     homeLead: '먼저 이국의 학교로 온 사람들로부터 도착한 편지',
     homeIntro: '낯설기만 했던 과거부터 한 명의 학생이 되어가는 현재, 그리고 학교를 통해 더욱 성장해나갈 우리의 미래.\n우리의 과거와 현재, 미래에 대한 이야기.',
     gallery: '인터뷰 사진',
@@ -42,7 +44,7 @@ const translations = {
     aboutLead: '는 유학생의 연대기를 과거, 현재, 미래를 기준으로 나누어 우리 학교로의 유학을 고민하고 있는 입학예정자들을 위한 이야기를 담은 편지입니다.',
     aboutIntro: '부산외국어대학교에 오기까지의 계기와 단순한 수업 외의 유학생만의 시간, 우리 학교를 통해 펼칠 본인들의 이야기를 담아냈습니다.',
     stories: {
-      'first-semester': {
+      past: {
         topic: '과거의 이야기',
         caption: '우리의 학교로 오기까지의 우리, 자신만의 마음과 생각을 믿으며 이국의 땅으로',
         intro: '부산외국어대학교에 오기까지, 불안을 갖거나 기대감을 품은 저마다의 이야기.',
@@ -51,7 +53,7 @@ const translations = {
           { question: '캠퍼스에 처음 도착한 날, 무엇이 가장 기억에 남나요?', answer: '' }
         ]
       },
-      'in-class': {
+      present: {
         topic: '현재의 이야기',
         caption: '다른 나라, 같은 사람, 낯설지만 설레고, 두렵지만 새로운 나의 학교',
         intro: '부산외대의 학생으로써의 나 자신과, 유학생으로써의 나.',
@@ -60,7 +62,7 @@ const translations = {
           { question: '가장 기억에 남는 수업이나 과제가 있나요?', answer: '' }
         ]
       },
-      'daily-life': {
+      future: {
         topic: '미래의 이야기',
         caption: '인생에 스쳐지나갈 뿐이 아닌, 미래를 향한 발돋음이 될 이 곳',
         intro: '정착과 귀국, 아직 멀게만 느껴질 수도 있지만, 동시에 유학을 준비하는 우리에겐 필요한 이야기.',
@@ -69,7 +71,7 @@ const translations = {
           { question: '학교에서 친구들과 가까워진 계기가 있나요?', answer: '' }
         ]
       },
-      'looking-ahead': {
+      'thanks-for': {
         topic: '목소리가 담긴 기록',
         caption: '우리와 함께 해준 사람들의 기록',
         intro: '인터뷰에 참가해준 유학생 선배들의 이야기를 직접 들어봅시다.'
@@ -84,6 +86,8 @@ const translations = {
     chooseLanguage: '言語を選択',
     homeTitle: 'あなたへの手紙',
     homeHeading: 'あなたへの手紙',
+    introMessage: 'あなたへの手紙が届きました。',
+    introAction: 'イントロ画面',
     homeLead: 'ひと足先に異国の大学へやって来た人たちから届いた手紙',
     homeIntro: '何もかもが見慣れなかった過去、少しずつ一人の学生になっていく今、そして大学でさらに成長していく私たちの未来。\n私たちの過去と現在、そして未来の物語。',
     gallery: 'インタビュー写真',
@@ -119,7 +123,7 @@ const translations = {
     aboutLead: 'は、留学生の歩みを過去・現在・未来に分け、本学への留学を考えている入学予定の皆さんに届ける手紙です。',
     aboutIntro: '釜山外国語大学に来るきっかけ、授業の外で過ごす留学生ならではの時間、そしてこの大学を舞台にこれから紡いでいく一人ひとりの物語を綴りました。',
     stories: {
-      'first-semester': {
+      past: {
         topic: '過去の物語',
         caption: '私たちの大学にたどり着くまで。自分の気持ちと考えを信じて、異国の地へ。',
         intro: '釜山外国語大学に来るまで、不安を感じたり期待をふくらませたりした、それぞれの物語。',
@@ -128,7 +132,7 @@ const translations = {
           { question: '初めてキャンパスに来た日、いちばん印象に残っていることは何ですか？', answer: '' }
         ]
       },
-      'in-class': {
+      present: {
         topic: '現在の物語',
         caption: '国は違っても、同じ人間。知らないことばかりで、怖くもわくわくする、私の新しい大学。',
         intro: '釜山外国語大学の学生としての私と、留学生としての私。',
@@ -137,7 +141,7 @@ const translations = {
           { question: '特に印象に残っている授業や課題はありますか？', answer: '' }
         ]
       },
-      'daily-life': {
+      future: {
         topic: '未来の物語',
         caption: '人生の途中でただ通り過ぎる場所ではなく、未来への一歩を踏み出すきっかけとなる、この場所。',
         intro: 'そのまま暮らすか、母国へ帰るか。まだ先のことに思えるかもしれませんが、留学を準備する私たちにとって考えておきたい話です。',
@@ -146,7 +150,7 @@ const translations = {
           { question: '大学で友人と親しくなったきっかけはありますか？', answer: '' }
         ]
       },
-      'looking-ahead': {
+      'thanks-for': {
         topic: '声を残す記録',
         caption: '私たちと時間をともにしてくれた人たちの記録。',
         intro: 'インタビューに参加してくれた留学生の先輩たちの話を、本人の声で聞いてみましょう。'
@@ -161,6 +165,8 @@ const translations = {
     chooseLanguage: 'Choose a language',
     homeTitle: 'A Letter for You',
     homeHeading: 'A Letter for You',
+    introMessage: 'A letter for you has arrived.',
+    introAction: 'Intro screen',
     homeLead: 'Letters from those who came to study in another country before us',
     homeIntro: 'From a past when everything felt unfamiliar, to the present as we find our footing as students, and on to a future in which we’ll keep growing through our time at university.\nA story about our past, present, and future.',
     gallery: 'Interview photos',
@@ -196,7 +202,7 @@ const translations = {
     aboutLead: ' is a letter to prospective students considering studying at our university. It follows international students’ journeys through their past, present, and future.',
     aboutIntro: 'It shares what brought them to Busan University of Foreign Studies, the time they make their own outside the classroom, and the stories they’ll go on to write here.',
     stories: {
-      'first-semester': {
+      past: {
         topic: 'Stories of the Past',
         caption: 'The journeys that brought us to this university, trusting our own feelings and ideas as we set out for another country.',
         intro: 'Each person has their own story of coming to Busan University of Foreign Studies, with worries, hopes, or a little of both.',
@@ -205,7 +211,7 @@ const translations = {
           { question: 'What do you remember most about your first day on campus?', answer: '' }
         ]
       },
-      'in-class': {
+      present: {
         topic: 'Stories of the Present',
         caption: 'A different country, the same people. My new university feels unfamiliar, exciting, and a little daunting.',
         intro: 'Who I am as a student at Busan University of Foreign Studies, and who I am as an international student.',
@@ -214,7 +220,7 @@ const translations = {
           { question: 'Is there a class or assignment that stands out in your memory?', answer: '' }
         ]
       },
-      'daily-life': {
+      future: {
         topic: 'Stories of the Future',
         caption: 'This place is more than a stop along the way. It’s where we take our first steps toward the future.',
         intro: 'Settling abroad or returning home may still feel far off, but it’s a choice worth thinking about as we prepare to study abroad.',
@@ -223,7 +229,7 @@ const translations = {
           { question: 'What helped you become closer to your friends at university?', answer: '' }
         ]
       },
-      'looking-ahead': {
+      'thanks-for': {
         topic: 'A Record of Their Voices',
         caption: 'A record of the people who shared this time with us.',
         intro: 'Hear directly from the international students who came before us and took part in the interviews.'
