@@ -169,14 +169,14 @@ function localizedText(text) {
   return typeof text === 'string' ? text : text?.[language] ?? text?.ko ?? '';
 }
 
-function media(photo, tone, className, eager = false) {
+function media(photo, tone, className, eager = false, animateReveal = true) {
   const panel = element('div', className ? 'media ' + className : 'media');
-  panel.dataset.reveal = '';
+  if (animateReveal) panel.dataset.reveal = '';
   panel.style.setProperty('--tone', tone);
 
   function showPlaceholder(missing = false) {
     const label = element('span', 'media-empty');
-    label.dataset.reveal = 'text';
+    if (animateReveal) label.dataset.reveal = 'text';
     label.dataset.i18n = missing ? 'imageError' : 'imagePending';
     label.textContent = copy[label.dataset.i18n];
     panel.replaceChildren(label);
@@ -215,13 +215,14 @@ stories.forEach((story, index) => {
 
   const card = element('a', 'story-card');
   card.href = storyHref(story);
+  card.dataset.reveal = '';
   card.setAttribute('aria-label', copy.readStory(story.title));
   const label = element('div', 'card-label');
   label.dataset.reveal = 'text';
   const cardTitle = element('span', 'card-title', story.title);
   cardTitle.lang = 'en';
   label.append(cardTitle, decoration('card-number', number(index + 1)));
-  card.append(media(story.cover, story.tone, '', index === activeIndex), label);
+  card.append(media(story.cover, story.tone, '', index === activeIndex, false), label);
   function selectGridCard() {
     if (gallery.dataset.layout === 'grid' && index !== activeIndex) setActive(index);
   }
