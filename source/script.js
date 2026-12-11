@@ -1,5 +1,5 @@
 // 사진을 source/assets/에 넣고 src에 'assets/파일이름.jpg'를 입력하세요.
-// cover는 홈과 상세 상단, photos는 상세 화면 하단에 표시됩니다.
+// cover는 홈과 상세 페이지 상단에 표시됩니다. stickers는 인터뷰 위에 겹쳐지는 이미지 슬롯입니다.
 // Thanks for의 각 영상은 recordings의 video에 경로를 넣습니다.
 const stories = [
   {
@@ -7,21 +7,21 @@ const stories = [
     title: 'Past',
     tone: '#d7d1c6',
     cover: { src: '', alt: '' },
-    photos: [{ src: '', alt: '' }, { src: '', alt: '' }]
+    stickers: [{ src: '', alt: '' }, { src: '', alt: '' }]
   },
   {
     id: 'in-class',
     title: 'Present',
     tone: '#d9d9d1',
     cover: { src: '', alt: '' },
-    photos: [{ src: '', alt: '' }, { src: '', alt: '' }]
+    stickers: [{ src: '', alt: '' }, { src: '', alt: '' }]
   },
   {
     id: 'daily-life',
     title: 'Future',
     tone: '#d0cfc7',
     cover: { src: '', alt: '' },
-    photos: [{ src: '', alt: '' }, { src: '', alt: '' }]
+    stickers: [{ src: '', alt: '' }, { src: '', alt: '' }]
   },
   {
     id: 'looking-ahead',
@@ -411,11 +411,76 @@ document.querySelector('.skip-link').addEventListener('click', event => {
   main.focus();
 });
 
-function renderPhotos(story) {
+function renderCover(story) {
   const photos = element('div', 'detail-photos');
   photos.append(media(story.cover, story.tone, 'detail-cover', true));
-  story.photos.forEach(photo => photos.append(media(photo, story.tone)));
   return photos;
+}
+
+function renderStickers(stickers) {
+  const layer = element('div', 'sticker-layer');
+  layer.setAttribute('aria-label', copy.stickerImages);
+  stickers.forEach((sticker, index) => {
+    const item = element('div', 'story-sticker');
+    item.dataset.stickerIndex = String(index);
+    item.dataset.reveal = '';
+    item.tabIndex = 0;
+    item.setAttribute('role', 'img');
+    item.setAttribute('aria-label', localizedText(sticker.alt) || copy.stickerPlaceholder + ' ' + number(index + 1));
+    item.setAttribute('aria-description', copy.stickerMoveHint);
+    const src = sticker.src?.trim();
+    if (src) {
+      const image = element('img');
+      image.src = src;
+      image.alt = localizedText(sticker.alt);
+      image.draggable = false;
+      image.decoding = 'async';
+      item.append(image);
+    } else {
+      const placeholder = element('span', 'sticker-placeholder', copy.stickerPlaceholder + ' ' + number(index + 1));
+      placeholder.dataset.i18n = 'stickerPlaceholder';
+      item.append(placeholder);
+    }
+
+    let pointerOffset = null;
+    item.addEventListener('pointerdown', event => {
+      if (event.button !== 0) return;
+      const bounds = item.getBoundingClientRect();
+      pointerOffset = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+      item.setPointerCapture(event.pointerId);
+      item.classList.add('is-dragging');
+      event.preventDefault();
+    });
+    item.addEventListener('pointermove', event => {
+      if (!pointerOffset) return;
+      const bounds = layer.getBoundingClientRect();
+      const x = Math.max(0, Math.min(bounds.width - item.offsetWidth, event.clientX - bounds.left - pointerOffset.x));
+      const y = Math.max(0, Math.min(bounds.height - item.offsetHeight, event.clientY - bounds.top - pointerOffset.y));
+      item.style.left = x + 'px';
+      item.style.top = y + 'px';
+      item.style.right = 'auto';
+    });
+    const endDrag = () => {
+      pointerOffset = null;
+      item.classList.remove('is-dragging');
+    };
+    item.addEventListener('pointerup', endDrag);
+    item.addEventListener('pointercancel', endDrag);
+    item.addEventListener('keydown', event => {
+      const step = event.shiftKey ? 12 : 3;
+      const offsets = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+      if (!offsets[event.key]) return;
+      event.preventDefault();
+      const current = item.getBoundingClientRect();
+      const bounds = layer.getBoundingClientRect();
+      const [dx, dy] = offsets[event.key];
+      item.style.left = Math.max(0, Math.min(bounds.width - item.offsetWidth, current.left - bounds.left + dx)) + 'px';
+      item.style.top = Math.max(0, Math.min(bounds.height - item.offsetHeight, current.top - bounds.top + dy)) + 'px';
+      item.style.right = 'auto';
+    });
+    layer.append(item);
+  });
+  return layer;
 }
 
 function renderInterview(questions) {
@@ -517,7 +582,7 @@ function renderStory(index, existingRecordings = null) {
     heading, element('p', 'story-intro', text.intro));
   sidebar.append(header, back);
 
-  const visuals = story.recordings ? existingRecordings || renderRecordings(story.recordings) : renderPhotos(story);
+  const visuals = story.recordings ? existingRecordings || renderRecordings(story.recordings) : renderCover(story);
   const section = story.recordings ? renderParticipants(story.recordings) : renderInterview(text.questions);
 
   const nextStory = stories[index + 1];
@@ -533,6 +598,7 @@ function renderStory(index, existingRecordings = null) {
   const content = element('div', 'story-content');
   content.append(visuals, section, next);
   storyView.replaceChildren(sidebar, content);
+  if (!story.recordings) storyView.append(renderStickers(story.stickers));
   storyView.querySelectorAll('h1, h2, p, dt, dd, a').forEach(node => { node.dataset.reveal = 'text'; });
   return heading;
 }
