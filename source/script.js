@@ -6,28 +6,28 @@ const stories = [
     id: 'past',
     title: 'Past',
     tone: '#d7d1c6',
-    cover: { src: '', alt: '' },
-    stickers: [{ src: '', alt: '' }, { src: '', alt: '' }]
+    cover: { src: 'assets/학교사진1.png', alt: '홈사진1' },
+    stickers: [{ src: 'assets/학교사진5.png', alt: '스티커1' }, { src: 'assets/학교사진6.png', alt: '스티커2' }]
   },
   {
     id: 'present',
     title: 'Present',
     tone: '#d9d9d1',
-    cover: { src: '', alt: '' },
-    stickers: [{ src: '', alt: '' }, { src: '', alt: '' }]
+    cover: { src: 'assets/학교사진2.png', alt: '홈사진2' },
+    stickers: [{ src: 'assets/학교사진7.png', alt: '스티커3' }, { src: 'assets/학교사진8.png', alt: '스티커4' }]
   },
   {
     id: 'future',
     title: 'Future',
     tone: '#d0cfc7',
-    cover: { src: '', alt: '' },
-    stickers: [{ src: '', alt: '' }, { src: '', alt: '' }]
+    cover: { src: 'assets/학교사진3.png', alt: '홈사진3' },
+    stickers: [{ src: 'assets/학교사진9.png', alt: '스티커5' }, { src: 'assets/학교사진10.png', alt: '스티커6' }]
   },
   {
     id: 'thanks-for',
     title: 'Thanks for',
     tone: '#ded8d1',
-    cover: { src: '', alt: '' },
+    cover: { src: 'assets/학교사진4.png', alt: '홈사진4' },
     recordings: [
       { artwork: 'assets/cassette-ink-1.webp', video: '', name: '', department: '' },
       { artwork: 'assets/cassette-ink-2.webp', video: '', name: '', department: '' }
