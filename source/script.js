@@ -3,28 +3,28 @@
 // Thanks for의 각 영상은 recordings의 video에 경로를 넣습니다.
 const stories = [
   {
-    id: 'first-semester',
+    id: 'past',
     title: 'Past',
     tone: '#d7d1c6',
     cover: { src: '', alt: '' },
     stickers: [{ src: '', alt: '' }, { src: '', alt: '' }]
   },
   {
-    id: 'in-class',
+    id: 'present',
     title: 'Present',
     tone: '#d9d9d1',
     cover: { src: '', alt: '' },
     stickers: [{ src: '', alt: '' }, { src: '', alt: '' }]
   },
   {
-    id: 'daily-life',
+    id: 'future',
     title: 'Future',
     tone: '#d0cfc7',
     cover: { src: '', alt: '' },
     stickers: [{ src: '', alt: '' }, { src: '', alt: '' }]
   },
   {
-    id: 'looking-ahead',
+    id: 'thanks-for',
     title: 'Thanks for',
     tone: '#ded8d1',
     cover: { src: '', alt: '' },
@@ -38,6 +38,7 @@ const stories = [
 const home = document.querySelector('#home');
 const storyView = document.querySelector('#story');
 const about = document.querySelector('#about');
+const introScreen = document.querySelector('#intro-screen');
 const main = document.querySelector('#main');
 const gallery = document.querySelector('#gallery');
 const storyIndex = document.querySelector('#story-index');
@@ -157,7 +158,7 @@ function reveal(root, start = 0) {
 }
 
 function storyHref(story) {
-  return '#story/' + story.id;
+  return '#' + story.id;
 }
 
 function number(value) {
@@ -570,7 +571,7 @@ function renderStory(index, existingRecordings = null) {
   const story = stories[index];
   const text = copy.stories[story.id];
   const back = element('a', 'back-link', copy.back);
-  back.href = '#';
+  back.href = '#letter';
 
   const sidebar = element('div', 'story-sidebar');
   const header = element('header', 'story-heading');
@@ -587,7 +588,7 @@ function renderStory(index, existingRecordings = null) {
 
   const nextStory = stories[index + 1];
   const next = element('a', 'next-story');
-  next.href = nextStory ? storyHref(nextStory) : '#';
+  next.href = nextStory ? storyHref(nextStory) : '#letter';
   const nextLabel = element('span', '', nextStory ? copy.nextCue : copy.backToList);
   if (nextStory) {
     const nextTitle = element('span', '', nextStory.title);
@@ -685,7 +686,7 @@ function route(initial = false) {
   const hash = location.hash;
   renderedHash = hash;
   const index = stories.findIndex(story => storyHref(story) === hash);
-  const destination = index !== -1 ? storyView : hash === '#about' ? about : home;
+  const destination = index !== -1 ? storyView : hash === '#overview' ? about : home;
   const lastView = visibleView;
 
   if (lastView === storyView) {
@@ -727,13 +728,27 @@ function route(initial = false) {
     if (!initial) heading.focus({ preventScroll: true });
   }
 
+  if (document.body.classList.contains('has-intro')) return;
   reveal(siteHeader);
   reveal(destination, initial ? 65 : 0);
   if (destination !== home) reveal(siteFooter, 120);
 }
 
+introScreen.addEventListener('click', () => {
+  if (introScreen.classList.contains('is-leaving')) return;
+  introScreen.disabled = true;
+  introScreen.classList.add('is-leaving');
+  window.setTimeout(() => {
+    introScreen.hidden = true;
+    document.body.classList.remove('has-intro');
+    history.replaceState(null, '', '#letter');
+    route();
+  }, reducedMotion.matches ? 0 : 900);
+});
+
 applyLanguage();
 goToCard(activeIndex, { animate: false });
+if (!location.hash) history.replaceState(null, '', '#letter');
 history.scrollRestoration = 'manual';
 route(true);
 window.addEventListener('hashchange', () => {
