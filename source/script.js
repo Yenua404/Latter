@@ -1,5 +1,5 @@
 // 사진을 source/assets/에 넣고 src에 'assets/파일이름.jpg'를 입력하세요.
-// cover는 홈과 상세 페이지 상단에 표시됩니다. stickers는 인터뷰 위에 겹쳐지는 이미지 슬롯입니다.
+// cover는 홈과 상세 페이지 상단에 표시됩니다. stickers는 상세 사진 아래 모서리에 겹쳐지는 이미지 슬롯입니다.
 // Thanks for의 각 영상은 recordings의 video에 경로를 넣습니다.
 const stories = [
   {
@@ -29,8 +29,8 @@ const stories = [
     tone: '#ded8d1',
     cover: { src: 'assets/학교사진4.png', alt: '홈사진4' },
     recordings: [
-      { artwork: 'assets/cassette-ink-1.webp', video: '', name: '', department: '' },
-      { artwork: 'assets/cassette-ink-2.webp', video: '', name: '', department: '' }
+      { artwork: 'assets/cassette-ink-1.webp', video: '', name: { ko: '알리나', ja: 'Alina', en: 'Alina' }, department: { ko: '산업경영대학원 경영전공', ja: 'Graduate School of Industrial Management, Business Administration', en: 'Graduate School of Industrial Management, Business Administration' } },
+      { artwork: 'assets/cassette-ink-2.webp', video: '', name: { ko: '나카츠카사 코토미', ja: 'Kotomi Nakatsukasa', en: 'Kotomi Nakatsukasa' }, department: { ko: '통역번역대학원 한일전공', ja: 'Graduate School of Interpretation and Translation, Korean-Japanese Major', en: 'Graduate School of Interpretation and Translation, Korean-Japanese Major' } }
     ]
   }
 ];
@@ -61,6 +61,38 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('ko') : null;
 const enteringText = new WeakSet();
 const languagePreference = 'ps-u.language';
+const interviewEmphasis = {
+  ko: { past: [
+    [[['러시아에 있는 대학교의 협력 학교', 'highlight'], ['새로운 생활', 'circle']], [['한국어 공부', 'circle'], ['부산', 'circle']], [['외관이 정말 예쁘다고 생각했어요.', 'highlight'], ['어학당 교수님들', 'circle'], ['기숙사', 'circle']]],
+    [[['교환 협정이 맺어진 학교', 'highlight']], [['장학금', 'circle'], ['대학원 선택', 'circle'], ['현실적인 지원도 그 결정을 뒷받침해주었습니다.', 'highlight']], [['외국인 학생을 지원하는 팀이 국가별로 마련되어 있다는 점이 좋았습니다.', 'highlight'], ['국제학생지원팀', 'circle']]]
+  ], present: [
+    [[], [['2년 동안', 'circle'], ['라운지', 'circle'], ['여러 나라에서 온 친구들뿐 아니라 한국인 친구들과도 만날 수 있는 장소', 'highlight']], [['기숙사 라운지', 'circle'], ['동아리', 'circle'], ['동아리 활동을 함께하면서 자연스럽게 교류할 기회가 생겼어요.', 'highlight']], [['국제교류팀', 'circle'], ['지금은 학교 안에서 유학생들과 가까운 업무를 접하고 있어요.', 'highlight']], [['부산대나 서면에 놀러 가는 것도 좋아합니다.', 'highlight']]],
+    [[['탄뎀 수업', 'circle'], ['서로 다른 언어와 문화를 가진 학생들이 짝을 이루어 배우는 방식이 특히 인상 깊었습니다.', 'highlight']], [['편의시설', 'circle'], ['낯선 곳에서 지내는 유학생에게 깔끔하고 편리한 생활 환경이 있다는 점', 'highlight']], [['카페 아르바이트', 'circle'], ['학교 인턴십', 'circle']], [['일본 요리를 주로 만드는 것이 취미입니다.', 'highlight']], [['광안리', 'circle'], ['바닷가를 좋아해서 광안리에 자주 놀러갑니다.', 'highlight']]]
+  ], future: [
+    [[['한국에서', 'circle'], ['공부하고 생활했던 경험을 앞으로의 진로와 연결해보고 싶어요.', 'highlight']], [['화장품 회사', 'circle'], ['유학 경험', 'circle'], ['어느 곳에 있든 지금까지 쌓은 한국어와 유학 경험을 진로에 연결하고 싶습니다.', 'highlight']], [['새로운 환경에서 스스로 해나가는 경험도 쌓을 수 있었어요.', 'highlight'], ['한국어 교육자', 'circle']]],
+    [[['한국에서 생활을 이어가며 제가 잘할 수 있는 일을 찾아보고 싶어요.', 'highlight']], [['진로를 열어둔 채 한국에서 공부하고 생활하며', 'highlight'], ['통번역과', 'circle']], [['교환학생 시절의 즐거웠던 기억과 한국어를 더 전문적으로 배우고 싶다는 마음', 'highlight'], ['대학원 진학', 'circle']], [['한국에서 생활하고 다양한 사람들과 만난 경험도 소중한 자산이 되었어요.', 'highlight'], ['소중한 자산', 'circle']]]
+  ] },
+  ja: { past: [
+    [[['ロシアにある大学の提携校', 'highlight'], ['新しい生活', 'circle']], [['韓国語の勉強', 'circle'], ['釜山', 'circle']], [['外観がとてもきれいだと思いました。', 'highlight'], ['語学堂の先生方', 'circle'], ['寮', 'circle']]],
+    [[['交換留学協定を結んでいる大学', 'highlight']], [['奨学金', 'circle'], ['大学院選び', 'circle'], ['現実的な支援もその決断を後押ししてくれました。', 'highlight']], [['外国人留学生を支援するチームが国ごとに設けられているのが良いと思いました。', 'highlight'], ['国際学生支援チーム', 'circle']]]
+  ], present: [
+    [[], [['2年間', 'circle'], ['ラウンジ', 'circle'], ['さまざまな国から来た友人だけでなく、韓国人の友人とも出会える場所', 'highlight']], [['寮のラウンジ', 'circle'], ['サークル', 'circle'], ['サークル活動を一緒にする中で、自然と交流する機会ができました。', 'highlight']], [['国際交流チーム', 'circle'], ['今は大学の中で留学生に関わる仕事に触れていて', 'highlight']], [['釜山大学周辺や西面に出かけるのも好きです。', 'highlight']]],
+    [[['タンデム授業', 'circle'], ['異なる言語や文化を持つ学生同士がペアになって学ぶ方法が特に印象に残っています。', 'highlight']], [['便利な施設', 'circle'], ['慣れない場所で暮らす留学生にとって、清潔で便利な環境があるのは', 'highlight']], [['カフェのアルバイト', 'circle'], ['大学のインターン', 'circle']], [['日本料理をよく作るのが趣味です。', 'highlight']], [['広安里', 'circle'], ['海辺が好きなので、広安里によく出かけます。', 'highlight']]]
+  ], future: [
+    [[['韓国で', 'circle'], ['留学生として勉強し生活した経験を、これからの進路につなげていきたいと思っています。', 'highlight']], [['化粧品会社', 'circle'], ['留学の経験', 'circle'], ['どこで暮らすことになっても、これまで身につけた韓国語と留学の経験を将来につなげていきたいです。', 'highlight']], [['新しい環境で自分で行動する経験も重ねられました。', 'highlight'], ['韓国語教師', 'circle']]],
+    [[['韓国で生活を続けながら自分に合う仕事を探していきたいです。', 'highlight']], [['選択肢を広く持ちながら、韓国で勉強し生活する中で', 'highlight'], ['通訳・翻訳学科', 'circle']], [['交換留学中の楽しかった思い出と、韓国語を専門的に学びたいという気持ち', 'highlight'], ['大学院への進学', 'circle']], [['韓国で生活し、さまざまな人と出会った経験も大切な財産になりました。', 'highlight'], ['大切な財産', 'circle']]]
+  ] },
+  en: { past: [
+    [[['one of the partner universities of my university in Russia', 'highlight'], ['starting somewhere new', 'circle']], [['studying Korean', 'circle'], ['Busan', 'circle']], [['The campus looked really beautiful when I first arrived.', 'highlight'], ['language institute professors', 'circle'], ['dormitory', 'circle']]],
+    [[['the only university with an exchange agreement', 'highlight']], [['scholarship', 'circle'], ['graduate school decision', 'circle'], ['practical support helping make that choice possible.', 'highlight']], [['I liked that there were teams supporting international students from different countries.', 'highlight'], ['International Student Support Team', 'circle']]]
+  ], present: [
+    [[], [['two years', 'circle'], ['lounge', 'circle'], ['a great place to meet friends from different countries as well as Korean students', 'highlight']], [['dorm lounge', 'circle'], ['clubs', 'circle'], ['chances to connect came naturally', 'highlight']], [['International Exchange Team', 'circle'], ['These days, I am involved in work connected to international students on campus', 'highlight']], [['I also like going to the area around Pusan National University or to Seomyeon.', 'highlight']]],
+    [[['tandem classes', 'circle'], ['It was especially memorable to learn in pairs with people who brought different languages and cultures.', 'highlight']], [['useful facilities', 'circle'], ['For an international student settling into an unfamiliar place, a clean and convenient living environment', 'highlight']], [['at a café', 'circle'], ['internship at the university', 'circle']], [['Lately I have been enjoying cooking, especially Japanese food.', 'highlight']], [['Gwangalli', 'circle'], ['I love the coast, so I often go to Gwangalli.', 'highlight']]]
+  ], future: [
+    [[['in Korea', 'circle'], ['I hope to connect the experience I have gained studying and living here as an international student with my future career.', 'highlight']], [['cosmetics company', 'circle'], ['study-abroad experience', 'circle'], ['Wherever I end up, I hope to carry the Korean skills and study-abroad experience I have gained into my future career.', 'highlight']], [['I also learned to navigate a new environment on my own.', 'highlight'], ['Korean-language educator', 'circle']]],
+    [[['I would like to continue living here while I explore the kind of work that suits me.', 'highlight']], [['For now, I am keeping my options open and looking for a path that feels right as I study and live in Korea.', 'highlight'], ['interpretation and translation', 'circle']], [['I chose it because I have fond memories of my exchange student experience and wanted to study Korean in a more specialized way.', 'highlight'], ['graduate school', 'circle']], [['my experience living here and meeting people from different backgrounds, has become a valuable asset.', 'highlight'], ['valuable asset', 'circle']]]
+  ] }
+};
 
 let language = readLanguage();
 let copy = translations[language];
@@ -75,6 +107,7 @@ let glideTarget = 0;
 let glidePosition = 0;
 let lastGlideTime = 0;
 let requestedCard = null;
+const selectedInterviewByStory = Object.create(null);
 let renderedHash;
 let pendingLayout = null;
 let transitioning = false;
@@ -419,6 +452,34 @@ function renderCover(story) {
   return photos;
 }
 
+function positionDefaultStickers(layer) {
+  const cover = storyView.querySelector('.detail-cover');
+  if (!cover) return;
+  const coverBounds = cover.getBoundingClientRect();
+  const layerBounds = layer.getBoundingClientRect();
+  if (!coverBounds.width || !layerBounds.width) return;
+
+  layer.querySelectorAll('.story-sticker').forEach((item, index) => {
+    if (item.dataset.userMoved === 'true') return;
+    const width = item.offsetWidth;
+    const height = item.offsetHeight;
+    const left = index === 0
+      ? coverBounds.left - layerBounds.left + coverBounds.width * .04
+      : coverBounds.right - layerBounds.left - width - coverBounds.width * .04;
+    const top = coverBounds.bottom - layerBounds.top - height * .92;
+    item.style.left = Math.max(0, left) + 'px';
+    item.style.top = Math.max(0, top) + 'px';
+    item.style.right = 'auto';
+    item.style.bottom = 'auto';
+    item.style.visibility = 'visible';
+  });
+}
+
+window.addEventListener('resize', () => {
+  const layer = storyView.querySelector('.sticker-layer');
+  if (layer) positionDefaultStickers(layer);
+});
+
 function renderStickers(stickers) {
   const layer = element('div', 'sticker-layer');
   layer.setAttribute('aria-label', copy.stickerImages);
@@ -426,6 +487,7 @@ function renderStickers(stickers) {
     const item = element('div', 'story-sticker');
     item.dataset.stickerIndex = String(index);
     item.dataset.reveal = '';
+    item.style.visibility = 'hidden';
     item.tabIndex = 0;
     item.setAttribute('role', 'img');
     item.setAttribute('aria-label', localizedText(sticker.alt) || copy.stickerPlaceholder + ' ' + number(index + 1));
@@ -461,6 +523,7 @@ function renderStickers(stickers) {
       item.style.left = x + 'px';
       item.style.top = y + 'px';
       item.style.right = 'auto';
+      item.dataset.userMoved = 'true';
     });
     const endDrag = () => {
       pointerOffset = null;
@@ -479,20 +542,96 @@ function renderStickers(stickers) {
       item.style.left = Math.max(0, Math.min(bounds.width - item.offsetWidth, current.left - bounds.left + dx)) + 'px';
       item.style.top = Math.max(0, Math.min(bounds.height - item.offsetHeight, current.top - bounds.top + dy)) + 'px';
       item.style.right = 'auto';
+      item.dataset.userMoved = 'true';
     });
     layer.append(item);
   });
+  requestAnimationFrame(() => positionDefaultStickers(layer));
   return layer;
 }
 
-function renderInterview(questions) {
-  const interview = element('section', 'interview');
-  const transcript = element('dl');
-  questions.forEach(({ question, answer }) => {
-    transcript.append(element('dt', '', question), element('dd', answer ? '' : 'pending', answer || copy.answerPending));
+function appendAnnotatedAnswer(node, answer, annotations) {
+  const matches = annotations
+    .map(([text, style]) => ({ text, style, start: answer.indexOf(text) }))
+    .filter(match => match.start >= 0)
+    .sort((a, b) => a.start - b.start);
+  const boundaries = [...new Set([0, answer.length, ...matches.flatMap(({ start, text }) => [start, start + text.length])])].sort((a, b) => a - b);
+  for (let index = 0; index < boundaries.length - 1; index++) {
+    const start = boundaries[index];
+    const end = boundaries[index + 1];
+    const text = answer.slice(start, end);
+    const styles = [...new Set(matches.filter(match => match.start <= start && match.start + match.text.length >= end).map(match => match.style))];
+    node.append(styles.length ? element('span', styles.map(style => style === 'circle' ? 'hand-circle' : 'text-highlight').join(' '), text) : document.createTextNode(text));
+  }
+}
+
+function renderTranscript(questions, storyId, interviewIndex = 0) {
+  const transcript = element('dl', 'interview-transcript');
+  transcript.setAttribute('aria-live', 'polite');
+  questions.forEach(({ question, answer }, questionIndex) => {
+    const response = element('dd', answer ? '' : 'pending');
+    if (answer) {
+      appendAnnotatedAnswer(response, answer, interviewEmphasis[language]?.[storyId]?.[interviewIndex]?.[questionIndex] || []);
+    } else {
+      response.textContent = copy.answerPending;
+    }
+    transcript.append(element('dt', '', question), response);
   });
-  interview.append(element('h2', '', copy.interview), transcript);
+  return transcript;
+}
+
+function renderInterview(questions, storyId, interviewIndex) {
+  const interview = element('section', 'interview');
+  interview.append(element('h2', '', copy.interview), renderTranscript(questions, storyId, interviewIndex));
   return interview;
+}
+
+function renderInterviewChoices(interviews, storyId, interviewSection, selectedIndex) {
+  const choices = element('div', 'interview-choices');
+  choices.setAttribute('role', 'group');
+  choices.setAttribute('aria-label', copy.selectInterview);
+  const buttons = interviews.map((_, index) => {
+    const button = element('button', 'interview-choice');
+    button.type = 'button';
+    button.setAttribute('aria-label', index === 0 ? copy.interviewA : copy.interviewB);
+    button.setAttribute('aria-pressed', String(index === selectedIndex));
+    button.textContent = index === 0 ? copy.interviewA : copy.interviewB;
+    button.addEventListener('click', () => {
+      if (index === (selectedInterviewByStory[storyId] ?? 0)) return;
+      selectedInterviewByStory[storyId] = index;
+      buttons.forEach((choice, choiceIndex) => {
+        choice.setAttribute('aria-pressed', String(choiceIndex === index));
+        choice.disabled = true;
+      });
+      const unlockChoices = () => buttons.forEach(choice => { choice.disabled = false; });
+
+      const current = interviewSection.querySelector('.interview-transcript');
+      const next = renderTranscript(interviews[index], storyId, index);
+      const finishSwap = () => {
+        current.replaceWith(next);
+        if (canAnimate()) {
+          next.animate(
+            [{ opacity: 0, transform: 'translateY(-16px)' }, { opacity: 1, transform: 'translateY(0)' }],
+            { duration: 420, easing: 'cubic-bezier(.2,.72,.25,1)' }
+          ).finished.then(unlockChoices, unlockChoices);
+        } else {
+          unlockChoices();
+        }
+      };
+
+      if (canAnimate()) {
+        current.animate(
+          [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(16px)' }],
+          { duration: 280, easing: 'ease-in', fill: 'forwards' }
+        ).finished.then(finishSwap, unlockChoices);
+      } else {
+        finishSwap();
+      }
+    });
+    choices.append(button);
+    return button;
+  });
+  return choices;
 }
 
 function renderParticipants(recordings) {
@@ -503,8 +642,9 @@ function renderParticipants(recordings) {
   for (const recording of recordings) {
     const name = localizedText(recording.name) || copy.participantName;
     const department = localizedText(recording.department) || copy.participantDepartment;
-    participants.append(element('dt', '', name + ', ' + department),
-      element('dd', '', copy.participantThanks));
+    const participant = element('dt', '', name + ', ' + department);
+    participant.lang = language === 'ja' ? 'en' : language;
+    participants.append(participant, element('dd', '', copy.participantThanks));
   }
   section.append(heading, participants);
   return section;
@@ -529,11 +669,9 @@ function renderRecordings(recordings) {
     image.src = recording.artwork;
     image.alt = '';
     image.decoding = 'async';
-    const label = element('span', '', copy.recording);
-    label.dataset.i18n = 'recording';
     const caption = element('span', 'cassette-label');
     caption.id = 'recording-label-' + (index + 1);
-    caption.append(label, ' ' + number(index + 1));
+    caption.textContent = localizedText(recording.name) || copy.participantName;
     button.append(image, caption);
 
     const panel = element('div', 'recording-panel');
@@ -580,12 +718,23 @@ function renderStory(index, existingRecordings = null) {
   heading.id = 'story-title';
   heading.lang = 'en';
   heading.tabIndex = -1;
-  header.append(element('p', 'story-position', number(index + 1) + ' / ' + number(stories.length) + '　' + text.topic),
-    heading, element('p', 'story-intro', text.intro));
+  header.append(element('p', 'story-position', number(index + 1) + ' / ' + number(stories.length) + '　' + text.topic), heading);
+  const interviewSets = story.recordings ? null : [
+    text.questions,
+    text.questionsB || text.questions.map(({ question }) => ({ question, answer: '' }))
+  ];
+  const selectedInterview = selectedInterviewByStory[story.id] ?? 0;
+  const section = story.recordings ? renderParticipants(story.recordings) : renderInterview(interviewSets[selectedInterview], story.id, selectedInterview);
+  header.append(element('p', 'story-intro', text.intro));
+  if (interviewSets) section.prepend(renderInterviewChoices(interviewSets, story.id, section, selectedInterview));
   sidebar.append(header, back);
 
   const visuals = story.recordings ? existingRecordings || renderRecordings(story.recordings) : renderCover(story);
-  const section = story.recordings ? renderParticipants(story.recordings) : renderInterview(text.questions);
+  if (story.recordings && existingRecordings) {
+    existingRecordings.querySelectorAll('.cassette-label').forEach((caption, recordingIndex) => {
+      caption.textContent = localizedText(story.recordings[recordingIndex]?.name) || copy.participantName;
+    });
+  }
 
   const nextStory = stories[index + 1];
   const next = element('a', 'next-story');
