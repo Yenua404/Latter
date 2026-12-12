@@ -7,14 +7,14 @@ const stories = [
     title: 'Past',
     tone: '#d7d1c6',
     cover: { src: 'assets/학교사진1.png', alt: '홈사진1' },
-    stickers: [{ src: 'assets/학교사진5.png', alt: '스티커1' }, { src: 'assets/학교사진6.png', alt: '스티커2' }]
+    stickers: [{ src: 'assets/학교사진6.png', alt: '스티커1' }, { src: 'assets/학교사진5.png', alt: '스티커2' }]
   },
   {
     id: 'present',
     title: 'Present',
     tone: '#d9d9d1',
     cover: { src: 'assets/학교사진2.png', alt: '홈사진2' },
-    stickers: [{ src: 'assets/학교사진7.png', alt: '스티커3' }, { src: 'assets/학교사진8.png', alt: '스티커4' }]
+    stickers: [{ src: 'assets/학교사진8.png', alt: '스티커3' }, { src: 'assets/학교사진7.png', alt: '스티커4' }]
   },
   {
     id: 'future',
