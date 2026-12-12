@@ -12,12 +12,13 @@ source/index.html을 바로 열어도 됩니다. 설치나 빌드 과정은 없�
    예: { src: 'assets/past-cover.jpg', alt: '부산외국어대학교 강의동 입구' }
    언어별 설명을 적으려면 alt를 { ko: '강의동 입구', ja: '講義棟の入口', en: 'Entrance to the lecture hall' } 형식으로 넣습니다.
    cover는 홈과 상세 화면 상단에 같이 표시됩니다.
-   stickers는 Past, Present, Future 인터뷰 영역 위에 겹쳐지는 사진입니다. 각 페이지에 두 자리가 있으며, 화면에서 드래그해 옮길 수 있습니다.
+   stickers는 Past, Present, Future 큰 사진의 아래 모서리에 겹쳐지는 사진입니다. 각 페이지에 두 자리가 있으며, 화면에서 드래그해 옮길 수 있습니다.
    페이지 주소는 #letter, #overview, #past, #present, #future, #thanks-for 형식입니다.
 
 인터뷰 수정
 공통 제목은 source/script.js의 stories에서 수정합니다.
 source/translations.js의 ko, ja, en에 화면 문구가 있고, 각 언어의 stories에 주제, 소개, 질문과 답변이 있습니다.
+각 이야기의 questions는 인터뷰 A, questionsB는 인터뷰 B의 문답입니다. questionsB를 생략하면 A와 같은 질문으로 B가 표시됩니다.
 해당 언어의 answer에 실제 인터뷰 답변을 넣으면 상세 화면에 표시됩니다.
 
 Thanks for 영상 추가
