@@ -699,6 +699,7 @@ function renderRecordings(recordings) {
       if (!expanded) player?.pause();
       panel.hidden = !expanded;
       button.setAttribute('aria-expanded', String(expanded));
+      if (expanded && player?.paused) player.play().catch(() => {});
     });
     slot.append(button, panel);
     list.append(slot);
