@@ -571,11 +571,17 @@ body[data-layout="grid"] .home-quill { display: none; }
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.recording-panel:not([hidden]) {
-  margin-block-start: 14px;
-  animation: recording-in 420ms ease-out both;
+.recording-viewer {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+  margin-block-start: clamp(12px, 2vw, 24px);
 }
-@keyframes recording-in { from { opacity: 0; translate: 0 10px; } }
+.recording-panel {
+  inline-size: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #24262108;
+}
 .recording-video, .recording-notice {
   inline-size: 100%;
   aspect-ratio: 16 / 9;
