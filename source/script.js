@@ -658,12 +658,20 @@ function recordingNotice(key) {
 
 function renderRecordings(recordings) {
   const list = element('div', 'recordings');
+  const viewer = element('div', 'recording-viewer');
+  viewer.hidden = true;
+  viewer.setAttribute('aria-live', 'polite');
+  let selectedIndex = null;
+  let activePlayer = null;
+  let transitionVersion = 0;
+  const buttons = [];
+
   recordings.forEach((recording, index) => {
     const slot = element('div', 'recording');
-    const videoSrc = recording.video?.trim();
     const button = element('button', 'cassette-button');
     button.type = 'button';
-    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-pressed', 'false');
+    button.setAttribute('aria-controls', 'recording-viewer');
     button.dataset.reveal = '';
     const image = element('img', 'cassette-art');
     image.src = recording.artwork;
@@ -673,37 +681,70 @@ function renderRecordings(recordings) {
     caption.id = 'recording-label-' + (index + 1);
     caption.textContent = localizedText(recording.name) || copy.participantName;
     button.append(image, caption);
-
-    const panel = element('div', 'recording-panel');
-    panel.id = 'recording-' + (index + 1);
-    panel.hidden = true;
-    button.setAttribute('aria-controls', panel.id);
-    let player;
-    button.addEventListener('click', () => {
-      const expanded = panel.hidden;
-      if (expanded && videoSrc && !player) {
-        player = element('video', 'recording-video');
-        player.controls = true;
-        player.playsInline = true;
-        player.preload = 'metadata';
-        player.setAttribute('aria-labelledby', caption.id);
-        player.addEventListener('error', () => {
-          player = null;
-          panel.replaceChildren(recordingNotice('recordingError'));
-        }, { once: true });
-        panel.replaceChildren(player);
-        player.src = videoSrc;
-      } else if (expanded && !panel.firstChild) {
-        panel.append(recordingNotice('recordingPending'));
-      }
-      if (!expanded) player?.pause();
-      panel.hidden = !expanded;
-      button.setAttribute('aria-expanded', String(expanded));
-      if (expanded && player?.paused) player.play().catch(() => {});
-    });
-    slot.append(button, panel);
+    buttons.push(button);
+    button.addEventListener('click', () => { void selectRecording(index, recording, caption); });
+    slot.append(button);
     list.append(slot);
   });
+  list.append(viewer);
+
+  async function selectRecording(index, recording, caption) {
+    const version = ++transitionVersion;
+    const closeViewer = selectedIndex === index && !viewer.hidden;
+    buttons.forEach((button, buttonIndex) => button.setAttribute('aria-pressed', String(!closeViewer && buttonIndex === index)));
+
+    const outgoing = viewer.firstElementChild;
+    if (outgoing) {
+      activePlayer?.pause();
+      if (canAnimate()) {
+        await outgoing.animate(
+          [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(12px)' }],
+          { duration: 220, easing: 'ease-in', fill: 'forwards' }
+        ).finished.catch(() => {});
+      }
+      if (version !== transitionVersion) return;
+      viewer.replaceChildren();
+      activePlayer = null;
+    }
+
+    if (closeViewer) {
+      selectedIndex = null;
+      viewer.hidden = true;
+      return;
+    }
+
+    selectedIndex = index;
+    const panel = element('div', 'recording-panel');
+    const videoSrc = recording.video?.trim();
+    if (videoSrc) {
+      const player = element('video', 'recording-video');
+      player.controls = true;
+      player.playsInline = true;
+      player.preload = 'metadata';
+      player.setAttribute('aria-labelledby', caption.id);
+      player.addEventListener('error', () => {
+        if (activePlayer !== player) return;
+        activePlayer = null;
+        panel.replaceChildren(recordingNotice('recordingError'));
+      }, { once: true });
+      activePlayer = player;
+      player.src = videoSrc;
+      panel.append(player);
+    } else {
+      panel.append(recordingNotice('recordingPending'));
+    }
+
+    viewer.replaceChildren(panel);
+    viewer.hidden = false;
+    if (canAnimate()) {
+      await panel.animate(
+        [{ opacity: 0, transform: 'translateY(-12px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        { duration: 360, easing: 'cubic-bezier(.2,.72,.25,1)' }
+      ).finished.catch(() => {});
+    }
+    if (version === transitionVersion && activePlayer?.paused) activePlayer.play().catch(() => {});
+  }
+
   return list;
 }
 
