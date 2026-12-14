@@ -680,6 +680,7 @@ function renderInterviewChoices(interviews, storyId, interviewSection, selectedI
   const buttons = interviews.map((_, index) => {
     const button = element('button', 'interview-choice');
     button.type = 'button';
+    button.lang = 'en';
     button.setAttribute('aria-label', index === 0 ? copy.interviewA : copy.interviewB);
     button.setAttribute('aria-pressed', String(index === selectedIndex));
     button.textContent = index === 0 ? copy.interviewA : copy.interviewB;
