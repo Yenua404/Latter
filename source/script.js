@@ -30,7 +30,7 @@ const stories = [
     cover: { src: 'assets/학교사진4.png', alt: '홈사진4' },
     recordings: [
       { artwork: 'assets/cassette-ink-1.webp', video: 'assets/PsU알리나-h264.mp4', name: { ko: '알리나', ja: 'Alina', en: 'Alina' }, department: { ko: '산업경영대학원 경영전공', ja: 'Graduate School of Industrial Management, Business Administration', en: 'Graduate School of Industrial Management, Business Administration' } },
-      { artwork: 'assets/cassette-ink-2.webp', video: '', name: { ko: '나카츠카사 코토미', ja: 'Kotomi Nakatsukasa', en: 'Kotomi Nakatsukasa' }, department: { ko: '통역번역대학원 한일전공', ja: 'Graduate School of Interpretation and Translation, Korean-Japanese Major', en: 'Graduate School of Interpretation and Translation, Korean-Japanese Major' } }
+      { artwork: 'assets/cassette-ink-2.webp', video: 'assets/PsU코토미-h264.mp4', name: { ko: '나카츠카사 코토미', ja: 'Kotomi Nakatsukasa', en: 'Kotomi Nakatsukasa' }, department: { ko: '통역번역대학원 한일전공', ja: 'Graduate School of Interpretation and Translation, Korean-Japanese Major', en: 'Graduate School of Interpretation and Translation, Korean-Japanese Major' } }
     ]
   }
 ];
