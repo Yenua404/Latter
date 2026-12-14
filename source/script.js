@@ -122,6 +122,7 @@ let pendingLayout = null;
 let transitioning = false;
 let previousMusicVolume = Number(musicVolume.value);
 let musicUnavailable = false;
+let resumeMusicAfterThanks = false;
 
 function element(tag, className, content) {
   const node = document.createElement(tag);
@@ -968,8 +969,17 @@ function route(initial = false) {
   const index = stories.findIndex(story => storyHref(story) === hash);
   const destination = index !== -1 ? storyView : hash === '#overview' ? about : home;
   const lastView = visibleView;
+  const wasThanksPage = lastView === storyView && stories[openedStory]?.id === 'thanks-for';
+  const enteringThanksPage = destination === storyView && stories[index]?.id === 'thanks-for';
 
-  if (destination === storyView && stories[index]?.id === 'thanks-for') backgroundMusic.pause();
+  if (enteringThanksPage && !wasThanksPage) {
+    resumeMusicAfterThanks = !backgroundMusic.paused;
+    if (resumeMusicAfterThanks) backgroundMusic.pause();
+  } else if (wasThanksPage && !enteringThanksPage) {
+    const shouldResume = resumeMusicAfterThanks;
+    resumeMusicAfterThanks = false;
+    if (shouldResume) backgroundMusic.play().catch(() => {});
+  }
 
   if (lastView === storyView) {
     storyView.querySelectorAll('video').forEach(video => video.pause());
