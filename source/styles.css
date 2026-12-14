@@ -362,12 +362,12 @@ body[data-view="home"] #main { overflow: clip; }
   display: block;
   inline-size: 122px;
   block-size: 122px;
-  border: 1px solid #9d9b91a8;
+  border: 1px solid #454641;
   border-radius: 50%;
   background:
     radial-gradient(circle, #f7f5ed 0 14px, transparent 14.5px),
-    repeating-radial-gradient(circle, #f9f7ef 0 2px, #d5d1c6 2.5px 3px, #f8f5ed 3.5px 5px);
-  box-shadow: 0 8px 19px #24262132;
+    repeating-radial-gradient(circle, #2c2d2a 0 2px, #111211 2.5px 3px, #383936 3.5px 5px);
+  box-shadow: 0 8px 19px #2426213d;
   transition: filter 220ms ease;
 }
 .music-disc::before, .music-disc::after {
@@ -390,7 +390,7 @@ body[data-view="home"] #main { overflow: clip; }
 .music-console {
   position: absolute;
   z-index: 5;
-  top: 173px;
+  top: 156px;
   right: 18px;
   left: 74px;
   display: grid;
@@ -402,7 +402,7 @@ body[data-view="home"] #main { overflow: clip; }
   opacity: 0;
   translate: 0 8px;
   pointer-events: none;
-  transition: opacity 320ms ease 90ms, translate 380ms cubic-bezier(.2,.75,.2,1) 50ms;
+  transition: opacity 130ms ease, translate 170ms ease;
 }
 .music-track-heading {
   display: flex;
@@ -514,6 +514,7 @@ body[data-view="home"] #main { overflow: clip; }
   opacity: 1;
   translate: 0 0;
   pointer-events: auto;
+  transition: opacity 300ms ease 60ms, translate 360ms cubic-bezier(.2,.75,.2,1) 30ms;
 }
 .music-player.is-playing .music-disc { animation: disc-spin 3.2s linear infinite; }
 @keyframes disc-spin { to { rotate: 1turn; } }
@@ -1000,7 +1001,7 @@ body[data-view="home"] .site-footer { display: none; }
   .music-disc::after { inset: 43px; }
   .music-player:is(:hover, :focus-within, .is-open) .music-disc-dock { left: 128px; top: 25px; }
   .music-console {
-    top: 151px;
+    top: 140px;
     right: 13px;
     left: 52px;
     grid-template-columns: minmax(0, 1fr) auto;
