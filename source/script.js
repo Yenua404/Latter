@@ -42,6 +42,15 @@ const introScreen = document.querySelector('#intro-screen');
 const main = document.querySelector('#main');
 const gallery = document.querySelector('#gallery');
 const storyIndex = document.querySelector('#story-index');
+const musicPlayer = document.querySelector('#music-player');
+const backgroundMusic = document.querySelector('#background-music');
+const musicDiscButton = document.querySelector('#music-disc-button');
+const musicPlayButton = document.querySelector('#music-play-button');
+const musicVolume = document.querySelector('#music-volume');
+const musicProgress = document.querySelector('#music-progress');
+const musicCurrentTime = document.querySelector('#music-current-time');
+const musicDuration = document.querySelector('#music-duration');
+const musicStatus = document.querySelector('#music-status');
 const activeTitle = document.querySelector('#active-title');
 const activeTopic = document.querySelector('#active-topic');
 const storyCount = document.querySelector('#story-count');
@@ -111,6 +120,8 @@ const selectedInterviewByStory = Object.create(null);
 let renderedHash;
 let pendingLayout = null;
 let transitioning = false;
+let previousMusicVolume = Number(musicVolume.value);
+let musicUnavailable = false;
 
 function element(tag, className, content) {
   const node = document.createElement(tag);
@@ -389,6 +400,81 @@ gallery.addEventListener('pointerdown', event => {
 function updateGalleryTip() {
   galleryTip.textContent = gallery.dataset.layout === 'grid' ? copy.gridTip : copy.verticalTip;
 }
+
+function formatMusicTime(time) {
+  if (!Number.isFinite(time) || time < 0) return '0:00';
+  const minutes = Math.floor(time / 60);
+  const seconds = Math.floor(time % 60).toString().padStart(2, '0');
+  return minutes + ':' + seconds;
+}
+
+function updateMusicTimeline() {
+  const duration = backgroundMusic.duration;
+  const progress = Number.isFinite(duration) && duration > 0 ? backgroundMusic.currentTime / duration : 0;
+  musicProgress.value = String(Math.round(progress * 1000));
+  musicProgress.style.setProperty('--music-progress', (progress * 100) + '%');
+  musicCurrentTime.textContent = formatMusicTime(backgroundMusic.currentTime);
+  musicDuration.textContent = formatMusicTime(duration);
+}
+
+function updateMusicControls() {
+  const playing = !backgroundMusic.paused;
+  const playLabel = playing ? copy.musicPause : copy.musicPlay;
+  musicStatus.textContent = musicUnavailable ? copy.musicUnavailable : '';
+  musicPlayButton.textContent = playing ? 'Ⅱ' : '▶';
+  musicPlayButton.setAttribute('aria-label', playLabel);
+  musicPlayButton.setAttribute('aria-pressed', String(playing));
+  musicDiscButton.setAttribute('aria-label', playLabel);
+  musicPlayer.classList.toggle('is-playing', playing);
+}
+
+async function toggleBackgroundMusic() {
+  if (!backgroundMusic.paused) {
+    backgroundMusic.pause();
+    return;
+  }
+
+  musicUnavailable = false;
+  updateMusicControls();
+  try {
+    await backgroundMusic.play();
+  } catch {
+    musicUnavailable = true;
+  }
+  updateMusicControls();
+}
+
+musicPlayButton.addEventListener('click', toggleBackgroundMusic);
+musicDiscButton.addEventListener('click', toggleBackgroundMusic);
+backgroundMusic.volume = previousMusicVolume;
+musicVolume.addEventListener('input', () => {
+  backgroundMusic.volume = Number(musicVolume.value);
+  if (backgroundMusic.volume > 0) previousMusicVolume = backgroundMusic.volume;
+});
+backgroundMusic.addEventListener('play', updateMusicControls);
+backgroundMusic.addEventListener('pause', updateMusicControls);
+backgroundMusic.addEventListener('ended', updateMusicControls);
+backgroundMusic.addEventListener('timeupdate', updateMusicTimeline);
+backgroundMusic.addEventListener('durationchange', updateMusicTimeline);
+backgroundMusic.addEventListener('loadedmetadata', updateMusicTimeline);
+backgroundMusic.addEventListener('error', () => {
+  musicUnavailable = true;
+  updateMusicControls();
+});
+musicProgress.addEventListener('input', () => {
+  const duration = backgroundMusic.duration;
+  if (!Number.isFinite(duration) || duration <= 0) return;
+  const progress = Number(musicProgress.value) / 1000;
+  musicProgress.style.setProperty('--music-progress', (progress * 100) + '%');
+  musicCurrentTime.textContent = formatMusicTime(progress * duration);
+});
+musicProgress.addEventListener('change', () => {
+  const duration = backgroundMusic.duration;
+  if (Number.isFinite(duration) && duration > 0) {
+    backgroundMusic.currentTime = Number(musicProgress.value) / 1000 * duration;
+  }
+});
+updateMusicTimeline();
 
 function applyLayout(layout) {
   stopGlide();
@@ -722,6 +808,7 @@ function renderRecordings(recordings) {
       player.playsInline = true;
       player.preload = 'metadata';
       player.setAttribute('aria-labelledby', caption.id);
+      player.addEventListener('play', () => backgroundMusic.pause());
       player.addEventListener('error', () => {
         if (activePlayer !== player) return;
         activePlayer = null;
@@ -818,6 +905,7 @@ function applyLanguage() {
   document.querySelectorAll('[data-i18n-label]').forEach(node => {
     node.setAttribute('aria-label', copy[node.dataset.i18nLabel]);
   });
+  updateMusicControls();
   languageButtons.forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.language === language));
   });
@@ -880,6 +968,8 @@ function route(initial = false) {
   const index = stories.findIndex(story => storyHref(story) === hash);
   const destination = index !== -1 ? storyView : hash === '#overview' ? about : home;
   const lastView = visibleView;
+
+  if (destination === storyView && stories[index]?.id === 'thanks-for') backgroundMusic.pause();
 
   if (lastView === storyView) {
     storyView.querySelectorAll('video').forEach(video => video.pause());
