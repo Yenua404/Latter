@@ -860,6 +860,7 @@ body[data-layout="grid"] .home-quill { display: none; }
   border: 0;
   background: none;
   color: var(--muted);
+  font-family: "Pretendard Variable", Pretendard, sans-serif;
   font-size: 14px;
   font-weight: 650;
   transition: color 180ms ease;
